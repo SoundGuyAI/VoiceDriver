@@ -20,8 +20,8 @@ Serve the built `dist/` directory over HTTPS for a physical phone. Microphone ac
 ## Parked test flow
 
 1. Choose a receiver and existing male/female Cypher voice.
-2. Prepare the receiver. The local model is downloaded at this point. Browser on-device mode only works if the API and an installed English pack report available. It never silently switches to a server.
-3. Confirm you are parked. Start hands-free drama once and grant microphone permission. Audio plays, then the app automatically listens for yes/no. No answer-button press is needed between questions.
+2. When safely stopped, tap **Prepare receiver**, or let a passenger handle the controls. There is no separate checkbox in the main game box. The tap checks microphone permission immediately and releases the check stream. The local model is downloaded afterward. If a tab was restored from browser history, prepare again in that tab. Browser on-device mode only works if the API and an installed English pack report available. It never silently switches to a server.
+3. When the button changes to Start, start the interactive Lab excerpt when safely stopped or have a passenger tap Start. Audio plays, then the app automatically listens for yes/no. No answer-button press is needed between questions.
 4. Alternatively open the separate button Lab. It plays the same story with Yes/No buttons and no microphone.
 5. Expand the recognition workbench to test yes/no/left/right outside the story, compare diagnostics and adjust the local acceptance threshold.
 6. Stop, denial, timeout and leaving the foreground cancel listening without selecting a branch. Silence is never treated as no. Return to testing only while parked.
@@ -65,3 +65,9 @@ New opening clips use a 300-3300 Hz voice band, compression, 12-bit radio textur
 ## Workflow
 
 Use a focused feature branch and PR. Keep source, assets and tests consistent in atomic commits. No merge without an explicit go-ahead for that PR. Do not enable new hosting, workflows or account access as a side effect of prototype work.
+
+## Wall Tones story adaptation
+
+Select **Cypher: Wall Tones story** for an audio-only, ordered listen with no microphone. The interactive Lab excerpt stays separate. Source: the shipped Wall Tones Cloudflare production tree at `ac1db4301bf101e292e3ab96519cf3723f4ba5be`. The flat-mode Act 1 transmissions are first, with the background after them in its original order. The original paired Cypher/narrator casting, performances, radio cues and caption text are preserved. The gaps are 950 ms between Act 1 transmissions and 650 ms between backstory transmissions, in addition to the cues and time within recordings. The Pages build mixes a quiet radio bed into its copies of both casts' backstory clips using `npm run mix:backstory` after `npm run build` (FFmpeg and ffprobe required). This leaves the imported source recordings, clean narrator, and interactive Lab audio untouched. Test the production mix with `npm run preview` after both build steps. No chapter list, direct position selection or automatic reaction to silence is added. The eight lines C04/C09/C14/N02/C16/C18/C19/N06 are omitted because they require game streaks or patterns; no substitute dialogue was generated. Game-only gesture variants and randomized encouragement are not part of the linear script. Contains descriptions of violence and grief.
+
+A restored-tab microphone regression uses simulated browser restoration and microphone permission responses. Physical iPhone Safari remains a separate parked test; a tab still running an older build needs one reload to receive the new code.
