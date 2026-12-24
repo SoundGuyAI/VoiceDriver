@@ -30,7 +30,7 @@ test('outside map keeps retrying and shares one weak connection without choosing
  for(const [word,result] of [['one','cold'],['two','right'],['three','hot']]){
   const wait=next(next(next(at,'yes'),'continue'),word);assert.equal(wait.id,`wait-${word}`);
   const payoff=next(wait,'continue');assert.equal(payoff.id,`microwave-${result}`);
-  assert.match(mapScene('outside',payoff).endStatus,/next scene is not written/);
+  assert.equal(next(payoff,'continue').id,'control-arrive');
   assert.deepEqual(jumpMap('outside',payoff.id,initial),payoff);
  }
 });
@@ -41,4 +41,15 @@ test('dungeon jumps can preserve clues, and placeholder cards continue to real m
  assert.equal(approach.story.inspected,'dial');assert.equal(mapScene('dungeon',approach).clip,null);
  assert.match(mapScene('dungeon',next(approach,'continue')).clip,/lantern-sluice-cleared.mp3$/);
  assert.equal(jumpMap('dungeon','inspect',approach,[inspect]),inspect);
+});
+
+test('Outside map does not fabricate ticket digits when jumping to a later scene',()=>{
+ const initial=startMap('outside','6028');
+ const prompt=jumpMap('outside','control-lottery',initial);
+ const first=mapOptions('outside',prompt).find(c=>c.word==='zero').next;
+ const last=jumpMap('outside','dorm-laundry-no',first);
+ assert.equal(last.story.code,'6028');assert.deepEqual(last.story.lotteryDigits,[0]);
+ const returned=jumpMap('outside','control-lottery',last,[prompt]);
+ assert.deepEqual(returned.story.lotteryDigits,[0]);
+ assert.equal(mapScene('outside',returned).question,'Digit 2 of 7.');
 });

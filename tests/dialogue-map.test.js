@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { outsideRows,dungeonRows,collectDungeonMap,validateTree } from '../story-tree-data.js';
 test('outside connected tree represents the retry loop and three microwave payoffs',()=>{
-  const t=validateTree(outsideRows);assert.equal(t.size,13);
+  const t=validateTree(outsideRows);assert.equal(t.size,27);
   for(const [from,to] of [['hear','retry-setting'],['retry-setting','retry-mic'],['retry-mic','retry-one'],['retry-one','retry-loop']]){
    assert.deepEqual(t.get(from).node.edges.map(e=>e.to),['connected',to]);
   }
@@ -12,7 +12,7 @@ test('outside connected tree represents the retry loop and three microwave payof
   assert.deepEqual(t.get('microwave').node.edges.map(e=>e.to),['wait-one','wait-two','wait-three']);
   for(const [word,result] of [['one','cold'],['two','right'],['three','hot']]){
    assert.deepEqual(t.get(`wait-${word}`).node.edges.map(e=>e.to),[`microwave-${result}`]);
-   assert.equal(t.get(`microwave-${result}`).node.edges.length,0);
+   assert.deepEqual(t.get(`microwave-${result}`).node.edges.map(e=>e.to),['control-arrive']);
   }
 });
 test('dungeon connected tree covers all live state variants, commanded forks and endings',()=>{
