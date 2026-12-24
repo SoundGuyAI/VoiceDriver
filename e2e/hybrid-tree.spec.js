@@ -19,12 +19,12 @@ test('outside hybrid Skip Line opens the choice; accepted voice is colored durin
  await expect(page.locator('#yes')).toBeDisabled();await word(page,'yes');await expect(page.locator('#voice-detected')).toBeHidden();
  await page.locator('#skip-line').click();await page.clock.runFor(550);await expect(page.locator('#yes')).toBeEnabled();
  await word(page,'banana');await expect(page.locator('#voice-detected')).toBeHidden();
- await word(page,'yes');await expect(page.locator('#state')).toHaveText('The other end');await expect(page.locator('#voice-detected')).toHaveText('Heard: yes');
+ await word(page,'yes');await expect(page.locator('#state')).toHaveText('Weak connection');await expect(page.locator('#voice-detected')).toHaveText('Heard: yes');
  await expect(page.locator('.player')).toHaveAttribute('data-heard','yes');await expect(page.locator('#yes')).toBeDisabled();
  await page.locator('.player').screenshot({path:'/downloads/voice-driver-hybrid-390.png'});
- await page.clock.runFor(2500);await expect(page.locator('#voice-detected')).toBeHidden();await finish(page);
+ await page.clock.runFor(2500);await expect(page.locator('#voice-detected')).toBeHidden();await finish(page);await expect(page.locator('#state')).toHaveText('The other end');await finish(page);
  await page.locator('#no').click();await expect(page.locator('#state')).toHaveText('One decision');await expect(page.locator('#voice-detected')).toBeHidden();
- expect(await page.evaluate(()=>window.paused[0])).toMatch(/hear.mp3$/);
+ expect(await page.evaluate(()=>window.paused[0])).toMatch(/opening-hear\.mp3$/);
 });
 test('dungeon main hybrid preserves answer gating and normal save semantics',async({page})=>{
  await mock(page);await page.goto('/');await page.locator('#storyChoice').selectOption('dungeon');await prep(page,'');
@@ -43,10 +43,10 @@ for(const width of [320,390,1280])test(`tree hybrid branch taps, sticky playback
  await prep(page,'map-');await page.locator('#map-start-hybrid').click();
  await expect(page.locator('#hear')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-jump')).not.toBeChecked();
  await expect(page.locator('.map-choice')).toHaveCount(0);await page.locator('#map-skip').click();await page.clock.runFor(510);
- await expect(page.locator('#name .map-choice')).toHaveText('Yes');await expect(page.locator('#hear .map-choice')).toHaveText('No');
- await word(page,'yes');await expect(page.locator('#name')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-heard')).toHaveText('Heard: yes');
+ await expect(page.locator('#connected .map-choice')).toHaveText('Yes');await expect(page.locator('#retry-setting .map-choice')).toHaveText('No');
+ await word(page,'yes');await expect(page.locator('#connected')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-heard')).toHaveText('Heard: yes');
  if(width!==320)await page.screenshot({path:`/downloads/voice-driver-tree-heard-${width}.png`});
- await finish(page);await page.locator('#help .map-choice').click();await expect(page.locator('#help')).toHaveAttribute('aria-current','step');
+ await finish(page);await expect(page.locator('#name')).toHaveAttribute('aria-current','step');await finish(page);await page.locator('#help .map-choice').click();await expect(page.locator('#help')).toHaveAttribute('aria-current','step');
  await page.locator('#map-jump').check();await page.locator('#closed h2 a').click();await expect(page.locator('#closed')).toHaveAttribute('aria-current','step');
  expect(await page.evaluate(()=>window.started.at(-1))).toMatch(/closed.mp3$/);await page.locator('#map-skip').click();
  await page.locator('#ballot .map-choice').click();await expect(page.locator('#ballot')).toHaveAttribute('aria-current','step');
