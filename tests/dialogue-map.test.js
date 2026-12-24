@@ -2,8 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { outsideRows,dungeonRows,collectDungeonMap,validateTree } from '../story-tree-data.js';
 test('outside connected tree represents both retries, the refusal, and the shared ballot',()=>{
-  const t=validateTree(outsideRows);assert.equal(t.size,10);
-  assert.deepEqual(t.get('hear').node.edges.map(e=>e.to),['name','pause-hear']);assert.match(t.get('hear').node.note,/No once/);
+  const t=validateTree(outsideRows);assert.equal(t.size,14);
+  for(const [from,to] of [['hear','retry-setting'],['retry-setting','retry-mic'],['retry-mic','retry-one'],['retry-one','opening-limit']]){
+   assert.deepEqual(t.get(from).node.edges.map(e=>e.to),['connected',to]);
+  }
+  assert.deepEqual(t.get('connected').node.edges.map(e=>e.to),['name']);
+  assert.equal(t.get('opening-limit').node.edges.length,0);
   assert.deepEqual(t.get('name').node.edges.map(e=>e.to),['help','pause-name']);assert.match(t.get('name').node.note,/Yes once/);
   assert.deepEqual(t.get('help').node.edges.map(e=>e.to),['door','leave']);
   assert.deepEqual(t.get('door').node.edges.map(e=>e.to),['open','closed']);
@@ -28,6 +32,7 @@ test('graph rejects four parallel nodes, detached nodes, backward links, skipped
  const leaf=id=>({id,title:id,summary:'Destination',edges:[]});
  const m=()=>[[structuredClone(open)],[leaf('a')]];
  const four=m();four[1].push(...['b','c','d'].map(leaf));assert.throws(()=>validateTree(four),/three nodes/);
+ const falseJoin=m();falseJoin[0][0].edges[0]={to:'later',label:'Yes',description:'Bad jump.',joinEarly:true};falseJoin.push([leaf('later')]);assert.throws(()=>validateTree(falseJoin),/Invalid edge/);
  const orphan=m();orphan[1].push(leaf('b'));assert.throws(()=>validateTree(orphan),/Unreachable/);
  for(const route of ['start','missing','later']){const wrong=m();wrong.push([leaf('later')]);wrong[0][0].edges[0].to=route;assert.throws(()=>validateTree(wrong),/Invalid edge/);}
 });

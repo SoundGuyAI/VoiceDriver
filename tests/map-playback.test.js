@@ -11,9 +11,16 @@ for(const [kind,rows] of [['outside',outsideRows],['dungeon',dungeonRows]])test(
  }
  assert.equal(jumpMap(kind,'bogus',initial),undefined);
 });
-test('outside preserves retries, distinct pauses, and the chosen ballot outcome',()=>{
- const initial=startMap('outside');const no=s=>mapOptions('outside',s).find(c=>c.word==='no').next;
- assert.equal(no(initial).id,'hear');assert.equal(no(no(initial)).id,'pause-hear');
+test('outside retries share a weak connection, with no invented outcome when they run out',()=>{
+ const initial=startMap('outside'), next=(s,w)=>mapOptions('outside',s).find(c=>c.word===w).next;
+ let at=initial;
+ for(const id of ['hear','retry-setting','retry-mic','retry-one']){
+  assert.equal(at.id,id);const connected=next(at,'yes');assert.equal(connected.id,'connected');
+  assert.equal(mapScene('outside',connected).autoContinue,true);
+  assert.equal(next(connected,'continue').id,'name');at=next(at,'no');
+ }
+ assert.equal(at.id,'opening-limit');assert.match(mapScene('outside',at).endStatus,/No story outcome/);
+ assert.equal(mapOptions('outside',at).length,0);
  const open=jumpMap('outside','open',initial);const closed=jumpMap('outside','closed',initial);
  assert.equal(jumpMap('outside','ballot',closed).story.outcome,'closed');
  assert.equal(jumpMap('outside','ballot',open).story.outcome,'open');
