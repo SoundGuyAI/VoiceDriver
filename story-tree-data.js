@@ -10,12 +10,21 @@ const retry=(state,word,id)=>{
   if(once.scene!==state.scene||twice.scene!=='paused')throw Error('Outside Line retry branches changed');
   return {note:`${word==='yes'?'Yes':'No'} once: repeat this check. ${once.notice}`,edge:edge(id,`${word==='yes'?'Yes':'No'} twice`,'Repeat this check once; the same answer again pauses the call.')};
 };
-const name=nextState(initialState,'yes');const help=nextState(name,'no');const door=nextState(help,'yes');const open=nextState(door,'yes');const closed=nextState(door,'no');
-const hearingRetry=retry(initialState,'no','pause-hear');const nameRetry=retry(name,'yes','pause-name');
+const connected=nextState(initialState,'yes');const name=nextState(connected,'continue');
+const help=nextState(name,'no');const door=nextState(help,'yes');const open=nextState(door,'yes');const closed=nextState(door,'no');
+const nameRetry=retry(name,'yes','pause-name');
 const go=(state,word,label,description)=>edge(nextState(state,word).scene,label,description);
+const retrySetting=nextState(initialState,'no');const retryMic=nextState(retrySetting,'no');const retryOne=nextState(retryMic,'no');
+const hearNode=(state,summary,onNo,joinEarly=false)=>outsideNode(state.scene,summary,[
+ {...go(state,'yes','Yes','Join the same weak-connection beat.'),joinEarly},go(state,'no','No',onNo),
+]);
 export const outsideRows=[
- [outsideNode('hear','Can you hear Nico and Mira?', [go(initialState,'yes','Yes','Continue to the word check.'),hearingRetry.edge],{note:hearingRetry.note})],
- [outsideNode('name','Did they say your name?',[go(name,'no','No','Continue to the invitation.'),nameRetry.edge],{note:nameRetry.note}),node('pause-hear','The call paused','The connection was too faint.',[],{kind:'end',lines:[{lines:episodeLines('paused')}]})],
+ [hearNode(initialState,'Overhear the setup. Can you hear Nico and Mira?', 'Try a different audio setting.',true)],
+ [hearNode(retrySetting,'Can you hear them after they change the setting?', 'Check which microphone the app picked.',true)],
+ [hearNode(retryMic,'Can you hear them after Nico switches microphones?', 'Let Mira speak alone.',true)],
+ [hearNode(retryOne,'Can you hear Mira on her own?', 'Stop at the playtest checkpoint without choosing a story outcome.')],
+ [outsideNode('connected','Every yes comes here. The call works, but only one word gets through at a time.',[go(connected,'continue',null,'Continue to the existing word check.')],{kind:'join'}),outsideNode('opening-limit','This playtest stops here. The story outcome remains open.',[],{kind:'end'})],
+ [outsideNode('name','Did they say your name?',[go(name,'no','No','Continue to the invitation.'),nameRetry.edge],{note:nameRetry.note})],
  [outsideNode('help','Will you help with their decision?',[go(help,'yes','Yes','Hear the decision at the door.'),go(help,'no','No','End the call without a vote.')]),node('pause-name','The call paused','The word check did not pass.',[],{kind:'end',lines:[{lines:episodeLines('paused')}]})],
  [outsideNode('door','Do you open the kitchen door?',[go(door,'yes','Yes','Open the door and give the neighbor a vote.'),go(door,'no','No','Hear the neighbor without giving them a vote.')]),outsideNode('leave','The call ends without a vote or penalty.',[],{kind:'end'})],
  [outsideNode('open',resultFor('open'),[go(open,'continue',null,'Both branches rejoin at the ballot.')]),outsideNode('closed',resultFor('closed'),[go(closed,'continue',null,'Both branches rejoin at the ballot.')])],
@@ -87,7 +96,9 @@ export function validateTree(rows){
     }
   });
   for(const [id,{row,node}] of nodes)for(const e of node.edges){
-    if(nodes.get(e.to)?.row!==row+1||!e.description)throw Error(`Invalid edge from ${id}`);
+    const target=nodes.get(e.to);
+    const forward=target?.row===row+1||(e.joinEarly===true&&target?.node.kind==='join'&&target.row>row+1);
+    if(!forward||!e.description)throw Error(`Invalid edge from ${id}`);
     incoming.set(e.to,1+(incoming.get(e.to)||0));
   }
   for(const [id,{row}] of nodes)if(row&&!incoming.has(id))throw Error(`Unreachable node ${id}`);

@@ -70,7 +70,10 @@ export function mountMapPlayback(kind, host, display, cards, wires){
    const [,played]=await Promise.all([voiceStarting,playing]);
    if(!active||session!==currentSession||currentTurn!==turn||!played)return;
    clearTimeout(timer);const available=options();
-   if(!available.length){stop('Reached the end of this route.',true);return;}
+   if(!available.length){stop(scene.endStatus||'Reached the end of this route.',true);return;}
+   if(scene.autoContinue&&available.length===1&&available[0].word==='continue'){
+    state=available[0].next;visited.push(state);void playback();find();return;
+   }
    phase='choice';const words=available.map(c=>c.word).filter(word=>word!=='continue');
    status(!words.length?'Tap Continue on the next node.':`${scene.question?scene.question+' ':''}${voiceReady?`Say ${words.join(' or ')}, or tap a highlighted branch.`:'Tap a highlighted branch.'}`);render();
    if(voiceReady&&words.length){

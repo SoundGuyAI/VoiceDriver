@@ -5,3 +5,5 @@
 @media(max-width:550px){.map-now,.map-controls-setup{padding:11px}.map-now #map-caption{max-height:58px}.map-page:has(.map-now:not([hidden])) .map-node{scroll-margin-top:265px}}
 
 #map-playback-display{position:sticky;top:5px;z-index:3}.map-now{position:relative;top:auto}.map-page:has(.map-now:not([hidden])) .map-node{scroll-margin-top:var(--map-playing-height,285px)}.map-node[data-choices=true]{cursor:pointer}
+
+.map-retry-lane .map-node{grid-column:2}

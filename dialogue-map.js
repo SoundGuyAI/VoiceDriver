@@ -17,10 +17,13 @@ function connect(){
    const from=place(items.get(wire.from));const to=place(items.get(wire.to));
    const sx=from.x+(wire.count===2?(wire.index===0?-1:1)*Math.min(34,from.w*.22):0);
    const sy=from.y+from.h,tx=to.x,ty=to.y-3,dy=ty-sy;
-   wire.path.setAttribute('d',`M ${sx} ${sy} C ${sx} ${sy+dy*.56}, ${tx} ${ty-dy*.56}, ${tx} ${ty}`);
+   const fan=wire.joinEarly?wires.filter(other=>other.joinEarly&&other.to===wire.to).indexOf(wire):-1;
+   const trunk=tx-Math.min(12,tx*.15)*(3-fan),lead=Math.min(38,dy*.25);
+   wire.path.setAttribute('d',wire.joinEarly?`M ${sx} ${sy} C ${sx} ${sy+lead*.55}, ${trunk} ${sy+lead*.45}, ${trunk} ${sy+lead} L ${trunk} ${ty-14} Q ${trunk} ${ty-4}, ${tx} ${ty}`:`M ${sx} ${sy} C ${sx} ${sy+dy*.56}, ${tx} ${ty-dy*.56}, ${tx} ${ty}`);
    if(wire.label){
      const shared=wires.some(other=>other!==wire&&other.label&&other.to===wire.to);
      const t=shared&&b.width<410?.30:.50,u=1-t;
+     if(wire.joinEarly){wire.label.style.left=`${(sx+trunk)/2}px`;wire.label.style.top=`${sy+lead/2}px`;continue;}
      wire.label.style.left=`${sx*(u*u*u+3*u*u*t)+tx*(3*u*t*t+t*t*t)}px`;
      wire.label.style.top=`${sy*u*u*u+3*(sy+dy*.56)*u*u*t+3*(ty-dy*.56)*u*t*t+ty*t*t*t}px`;
    }
@@ -39,7 +42,8 @@ function prepare(){
  const grid=create('div',null,'map-grid');frame.append(surface,grid,labels);
  notes.append(create('h2','Scene notes','scene-heading'),create('p','The spoken lines, branch conditions, and destinations are all listed below.','scene-deck'));
  for(const [i,row] of rows.entries()){
-   const lane=create('div',null,'map-row');lane.style.setProperty('--lanes',row.length);grid.append(lane);
+   const retryLane=kind==='outside'&&row.length===1&&row[0].id.startsWith('retry-');
+   const lane=create('div',null,retryLane?'map-row map-retry-lane':'map-row');lane.style.setProperty('--lanes',retryLane?2:row.length);grid.append(lane);
    for(const n of row){
      const card=create('article',null,`map-node${n.kind?` map-${n.kind}`:''}`);card.id=n.id;card.tabIndex=-1;items.set(n.id,card);
      const eyebrow=create('p',kindLabel[n.kind]||(!i?'Start':'Scene'),'node-kicker');
@@ -57,7 +61,7 @@ function prepare(){
          const target=index.get(e.to).node;const cls=target.kind==='end'?'end':'route';
          const path=svg('path',{class:`wire-${cls}`,'marker-end':`url(#tip-${cls})`,'data-from':n.id,'data-to':target.id});surface.append(path);
          const badge=e.label?create('span',e.label,`edge-badge edge-${cls}`):null;if(badge)labels.append(badge);
-         wires.push({from:n.id,to:e.to,path,label:badge,count:n.edges.length,index:j});
+         wires.push({from:n.id,to:e.to,path,label:badge,count:n.edges.length,index:j,joinEarly:e.joinEarly});
          const line=create('li');line.append(link(`${e.label||'Continue'} → ${target.title}`,`#${e.to}`),create('span',e.description));list.append(line);
        }
        detail.append(list);

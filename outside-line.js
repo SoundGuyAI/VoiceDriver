@@ -1,6 +1,9 @@
-export const initialState = {scene:'hear',hearing:0,nameChecks:0,outcome:null};
+import { hearingScenes, opening, openingLimitMessage, openingRecordings } from './outside-opening.js';
+export { openingLimitMessage };
+
+export const initialState = {scene:'hear',nameChecks:0,outcome:null};
 export const episode = {
-  hear:{title:'A voice in the kitchen',act:'01 · Receiver check',cue:'A kettle clicks off. The phone speaker crackles.',lines:[['Nico',"Mira, the phone’s doing something. Hello, stranger. I’m Nico. If you can hear a kettle, that one’s ours."],['Mira',"You unplugged the wrong thing. The kettle’s fine. Hello? I’m Mira. Can you hear us? Yes or no."]],question:'Can you hear us?'},
+  ...opening,
   name:{title:'The other end',act:'02 · Word check',lines:[['Mira',"Where we live, the same system picks our shifts and who gets a room. The relay won’t let us tell you when or where this is. It barely has enough power to hear two words back. Quick check: did we say your name? Yes or no."]],question:'Did they say your name?'},
   help:{title:'One decision',act:'03 · Consent',lines:[['Nico',"We picked somebody the system doesn’t know. That’s you. We’re trying to make one decision without it tonight. Will you help us? Yes or no."]],question:'Will you help?'},
   door:{title:'Someone at the door',act:'04 · Your choice',cue:'Three knocks on an ordinary kitchen door.',lines:[['Nico',"That’s a neighbor. We promised them a vote. If I let them in now, the building logs that I reopened the room. It’ll know we met. My name, not yours."],['Mira',"Everyone inside agreed to a private meeting. We can hear the neighbor through the door, but they can’t vote from out there. Should we open the door? Yes or no."]],question:'Open the door so the neighbor can vote?'},
@@ -12,10 +15,14 @@ export const episode = {
 };
 export function nextState(state, choice) {
   const next = (scene, patch={})=>({...state,notice:undefined,scene,...patch});
+  const hearing=hearingScenes.indexOf(state.scene);
+  if(hearing!==-1){
+    if(choice==='yes')return next('connected');
+    if(choice==='no')return hearing+1<hearingScenes.length?next(hearingScenes[hearing+1]):next('opening-limit',{notice:openingLimitMessage});
+    return state;
+  }
   switch(state.scene){
-    case 'hear':
-      if (choice==='yes') return next('name');
-      if (choice==='no') return state.hearing ? next('paused') : next('hear',{hearing:1,notice:'They move the phone closer and try once more.'}); break;
+    case 'connected': if(choice==='continue')return next('name'); break;
     case 'name':
       if(choice==='no')return next('help');
       if(choice==='yes')return state.nameChecks ? next('paused') : next('name',{nameChecks:1,notice:'Nico and Mira used their own call signs. They haven’t said yours.'}); break;
@@ -29,4 +36,5 @@ export function resultFor(outcome){
   return outcome==='open'?'The neighbor has a seat and a vote. The building recorded Nico reopening the room.':outcome==='closed'?'The room stays off the building log. The neighbor was heard but couldn’t vote.':null;
 }
 
-export const recordedScenes = Object.freeze(['hear','name','help','door','open','closed','ballot','leave']);
+export const recordedScenes = Object.freeze([...openingRecordings,'name','help','door','open','closed','ballot','leave']);
+export const outsideAudioPath=scene=>recordedScenes.includes(scene)?`./audio/outside-line/${scene==='hear'?'opening-hear':scene}.mp3`:null;

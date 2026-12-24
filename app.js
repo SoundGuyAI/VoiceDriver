@@ -1,6 +1,6 @@
 import story from './story.json';
 import fullStory from './cypher-full.json';
-import { episode, initialState, nextState, recordedScenes, resultFor } from './outside-line.js';
+import { episode, initialState, nextState, outsideAudioPath, openingLimitMessage, resultFor } from './outside-line.js';
 import { transition } from './logic.js';
 import { dungeonAudioPath } from './dungeon.js';
 import { mountDungeon } from './dungeon-ui.js';
@@ -47,6 +47,7 @@ function controls(){
  for(const id of ['yes','no'])$(id).disabled=hybrid&&!listening;
  $('skip-line').hidden=!active||!(hybrid||(dungeonSession&&!dungeonMic));$('skip-line').disabled=!skipPlayback;
  document.body.dataset.active=active;document.body.dataset.hybrid=active&&hybrid;document.body.dataset.story=$('storyChoice').value;
+ if(outsideSession&&active)$('caption').tabIndex=0;else $('caption').removeAttribute('tabindex');
 }
 async function stop(message='Stopped. Start again while parked.'){
   const wasDungeon=dungeonSession;dungeonSession=false;dungeonMic=false;
@@ -114,13 +115,15 @@ function playOutside(current,initial=false){
   listening=false;receiver.closeWindow();clearTimeout(timer);controls();status(beat.title);
   $('hint').textContent=outsideState.notice||'Listen first. The receiver won’t take an answer during dialogue.';
   const caption=outsideCaption(beat);
-  if(!recordedScenes.includes(outsideState.scene)){$('caption').textContent=caption;return Promise.resolve(true);}
+  const clip=outsideAudioPath(outsideState.scene);
+  $('caption').scrollTop=0;
+  if(!clip){$('caption').textContent=caption;return Promise.resolve(true);}
   if(!initial)timer=setTimeout(()=>{if(current===token)fail('Outside Line audio stalled. Start again while parked.');},35000);
-  return recording(`./audio/outside-line/${outsideState.scene}.mp3`,caption,current,'Outside Line').then(played=>{if(!initial&&current===token)clearTimeout(timer);return played;});
+  return recording(clip,caption,current,'Outside Line').then(played=>{if(!initial&&current===token)clearTimeout(timer);return played;});
 }
 async function afterOutside(current){
   if(!active||current!==token)return;
-  if(outsideState.scene==='open'||outsideState.scene==='closed'){
+  if(episode[outsideState.scene].action){
     if(!await gap(550)||!active||current!==token)return;
     outsideState=nextState(outsideState,'continue');
     if(await playOutside(current))await afterOutside(current);
@@ -129,7 +132,7 @@ async function afterOutside(current){
   if(episode[outsideState.scene].question){arm(current);return;}
   const result=outsideState.scene==='ballot'?resultFor(outsideState.outcome):null;
   if(result){$('outsideOutcome').textContent=result;$('outsideOutcome').hidden=false;}
-  await stop(outsideState.scene==='paused'?'Call paused. No story decision was made.':outsideState.scene==='leave'?'Call ended.':'Outside Line: episode complete');
+  await stop(outsideState.scene==='opening-limit'?openingLimitMessage:outsideState.scene==='paused'?'Call paused. No story decision was made.':outsideState.scene==='leave'?'Call ended.':'Outside Line: episode complete');
 }
 function arm(current){
   if(!active||current!==token)return;
@@ -242,7 +245,7 @@ async function begin(mode){
 $('start').onclick=foregroundAction(()=>isFull()||micReady()?begin('story'):prepare());$('hybrid').onclick=foregroundAction(()=>begin('hybrid'));$('skip-line').onclick=foregroundAction(()=>{if(active&&!$('skip-line').hidden)skipPlayback?.();});$('lab').onclick=foregroundAction(()=>begin('lab'));$('test').onclick=foregroundAction(()=>begin('test'));$('stop').onclick=()=>void stop();$('prepare').onclick=foregroundAction(prepare);$('yes').onclick=foregroundAction(()=>answer('yes'));$('no').onclick=foregroundAction(()=>answer('no'));$('engine').onchange=()=>{receiver.invalidate();launchError();capability();if(!active)status('Parked setup');controls();};
 const dungeon=mountDungeon($('dungeon-panel'));
 $('dungeon-voice').onclick=foregroundAction(()=>micReady()?beginDungeon('voice'):prepare());$('dungeon-hybrid').onclick=foregroundAction(()=>beginDungeon('hybrid'));$('dungeon-play').onclick=foregroundAction(()=>beginDungeon('buttons'));$('dungeon-stop').onclick=()=>void stop('Narration stopped. Your last choice is still saved.');
-$('storyChoice').onchange=()=>{const full=isFull();$('dungeon-panel').hidden=!isDungeon();dungeon.suspend();status('Parked setup');if(isDungeon()){$('introCopy').textContent='An original dungeon story told in second person.';$('storyBadge').textContent='THE LANTERN BELOW';$('state').textContent='Parked playtest';$('outsideOutcome').hidden=true;controls();return;}$('outsideOutcome').hidden=true;if(isOutside()){$('introCopy').textContent='Two friends in a kitchen twenty years from now. One call to you.';$('storyBadge').textContent='OUTSIDE LINE / EPISODE 1';$('caption').textContent='A voice in the kitchen';$('storySummary').textContent='An original story, separate from Cypher. Fixed cast: Nico and Mira. Play with voice, buttons, or both while parked.';$('hint').textContent='Start while parked. Your first answer checks the connection.';controls();return;}$('introCopy').textContent=full?'Follow Cypher from first contact through the Wall Tones story.':'Listen to Cypher. Answer yes or no. Follow the signal.';$('storyBadge').textContent=full?'CYPHER / WALL TONES STORY':'CYPHER / LAB EXCERPT';$('caption').textContent=full?'Cypher: Wall Tones story':'A hidden channel. Two answers.';$('storySummary').textContent=full?'Listen in story order. No microphone or scores. Includes descriptions of violence and grief.':'Answer yes or no to continue the Lab excerpt.';$('hint').textContent=full?'Start while parked.':'Start once while parked. Listening opens automatically after each question.';controls();};
+$('storyChoice').onchange=()=>{const full=isFull();$('dungeon-panel').hidden=!isDungeon();dungeon.suspend();status('Parked setup');if(isDungeon()){$('introCopy').textContent='An original dungeon story told in second person.';$('storyBadge').textContent='THE LANTERN BELOW';$('state').textContent='Parked playtest';$('outsideOutcome').hidden=true;controls();return;}$('outsideOutcome').hidden=true;if(isOutside()){$('introCopy').textContent='Two friends in a kitchen test a line. You’re on the other end.';$('storyBadge').textContent='OUTSIDE LINE / EPISODE 1';$('caption').textContent='A voice in the kitchen';$('storySummary').textContent='An original story, separate from Cypher. Fixed cast: Nico and Mira. Play with voice, buttons, or both while parked.';$('hint').textContent='Start while parked. Your first answer checks the connection.';controls();return;}$('introCopy').textContent=full?'Follow Cypher from first contact through the Wall Tones story.':'Listen to Cypher. Answer yes or no. Follow the signal.';$('storyBadge').textContent=full?'CYPHER / WALL TONES STORY':'CYPHER / LAB EXCERPT';$('caption').textContent=full?'Cypher: Wall Tones story':'A hidden channel. Two answers.';$('storySummary').textContent=full?'Listen in story order. No microphone or scores. Includes descriptions of violence and grief.':'Answer yes or no to continue the Lab excerpt.';$('hint').textContent=full?'Start while parked.':'Start once while parked. Listening opens automatically after each question.';controls();};
 $('threshold').oninput=()=>{$('thresholdValue').value=Number($('threshold').value).toFixed(2);};$('clear').onclick=()=>{$('log').replaceChildren();$('result').textContent='No results yet.';};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||preparing||micReady())){++preparationToken;preparing=false;receiver.invalidate();void stop('Paused: app left the foreground. Restart while parked.');}});window.addEventListener('pagehide',()=>{++preparationToken;preparing=false;receiver.invalidate();void stop();});
 window.addEventListener('pageshow',event=>{if(event.persisted){++preparationToken;preparing=false;receiver.invalidate();void stop('Restored tab. Prepare the microphone again while parked.');capability();}});capability();controls();
