@@ -1,6 +1,7 @@
 import story from './story.json';
 import fullStory from './cypher-full.json';
 import { episode, initialState, nextState, outsideAudioPath, openingLimitMessage, resultFor } from './outside-line.js';
+import { outsideLineStarts } from './outside-opening.js';
 import { transition } from './logic.js';
 import { dungeonAudioPath } from './dungeon.js';
 import { mountDungeon } from './dungeon-ui.js';
@@ -17,6 +18,12 @@ const isDungeon=()=>$('storyChoice').value==='dungeon';
 const isOutside=()=>$('storyChoice').value==='outside';
 const isFull=()=>$('storyChoice').value==='full';
 const prepareLabel='Prepare receiver';
+const skipLine=$('skip-line');
+const playbackTools=skipLine.parentElement;
+function syncSkipLine(){
+ skipLine.hidden=!active||(outsideSession?!skipPlayback:!(hybrid||(dungeonSession&&!dungeonMic)));
+ skipLine.disabled=!skipPlayback;
+}
 // Do not start setup or playback from an automatic click or a hidden page.
 const foregroundAction=action=>event=>{if(event.isTrusted&&!document.hidden)void action();};
 const selectedReceiver=()=>$('engine').value;
@@ -45,7 +52,9 @@ function controls(){
  $('fallback').hidden=!active||dungeonSession||(!hybrid&&(!lab||(outsideSession&&!listening)));
  $('fallback-label').textContent=hybrid?'Parked choices': 'Parked fallback only';
  for(const id of ['yes','no'])$(id).disabled=hybrid&&!listening;
- $('skip-line').hidden=!active||!(hybrid||(dungeonSession&&!dungeonMic));$('skip-line').disabled=!skipPlayback;
+ if(isOutside()){if(playbackTools.previousElementSibling!==$('hint'))$('hint').after(playbackTools);}
+ else if(playbackTools.nextElementSibling!==$('fallback'))$('fallback').before(playbackTools);
+ syncSkipLine();
  document.body.dataset.active=active;document.body.dataset.hybrid=active&&hybrid;document.body.dataset.story=$('storyChoice').value;
  if(outsideSession&&active)$('caption').tabIndex=0;else $('caption').removeAttribute('tabindex');
 }
@@ -71,14 +80,22 @@ async function prepare(){
   finally{if(current===preparationToken){preparing=false;controls();}}
 }
 function capability(){const API=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;$('privacy').textContent=privacy[$('engine').value];$('capability').textContent=`Secure context: ${isSecureContext?'yes':'no'}. Microphone API: ${navigator.mediaDevices?.getUserMedia?'present':'absent'}. Browser speech: ${API?'present (not a reliability guarantee)':'absent'}.`;}
-function recording(path,caption,current,storyLabel='Cypher'){
+function recording(path,caption,current,storyLabel='Cypher',lineStarts=[]){
   if(!active||current!==token)return Promise.resolve(false);
   const player=audio ||=new Audio();player.src=path;player.preload='auto';
   $('caption').textContent=caption;
   return new Promise((resolve,reject)=>{
-    const finish=(value,error)=>{if(cancelPlayback!==cancel)return;cancelPlayback=null;skipPlayback=null;$('skip-line').disabled=true;player.onended=null;player.onerror=null;if(error)reject(error);else resolve(value);};
+    const finish=(value,error)=>{if(cancelPlayback!==cancel)return;cancelPlayback=null;skipPlayback=null;syncSkipLine();player.onended=null;player.onerror=null;if(error)reject(error);else resolve(value);};
     const cancel=()=>finish(false);cancelPlayback=cancel;
-    skipPlayback=()=>{player.pause();finish(true);};$('skip-line').disabled=false;
+    let seekTarget=0;
+    skipPlayback=()=>{
+      if(lineStarts.length&&(!Number.isFinite(player.currentTime)||player.readyState<1))return;
+      const position=Math.max(player.currentTime||0,seekTarget);
+      const next=lineStarts.find(start=>start>position+.015);
+      if(next!==undefined){player.currentTime=next;seekTarget=next;return;}
+      player.pause();finish(true);
+    };
+    syncSkipLine();
     player.onended=()=>finish(active&&current===token);
     player.onerror=()=>finish(false,Error(`${storyLabel} audio could not load. No story step was skipped.`));
     Promise.resolve(player.play()).catch(()=>finish(false,Error('Audio playback was blocked. Start again while parked.')));
@@ -119,7 +136,7 @@ function playOutside(current,initial=false){
   $('caption').scrollTop=0;
   if(!clip){$('caption').textContent=caption;return Promise.resolve(true);}
   if(!initial)timer=setTimeout(()=>{if(current===token)fail('Outside Line audio stalled. Start again while parked.');},35000);
-  return recording(clip,caption,current,'Outside Line').then(played=>{if(!initial&&current===token)clearTimeout(timer);return played;});
+  return recording(clip,caption,current,'Outside Line',outsideLineStarts[outsideState.scene]).then(played=>{if(!initial&&current===token)clearTimeout(timer);return played;});
 }
 async function afterOutside(current){
   if(!active||current!==token)return;

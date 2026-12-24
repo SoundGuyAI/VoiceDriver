@@ -12,7 +12,7 @@ export const opening = {
       ['Nico', 'Ask them something.'],
       ['Mira', 'What do I say?'],
       ['Nico', 'Ask if they can hear us.'],
-      ['Mira', 'Hello? Can you hear us? Yes or no.'],
+      ['Mira', 'Hello? Can you hear us?'],
     ],
     question: 'Can you hear us?',
   },
@@ -48,3 +48,12 @@ export const opening = {
 export const hearingScenes = Object.freeze(['hear', 'retry-setting', 'retry-mic', 'retry-one']);
 export const openingRecordings = Object.freeze([...hearingScenes, 'connected']);
 export const openingLimitMessage = 'End of this playtest path. No story outcome was chosen.';
+
+// Start offsets for each line after the first in continuous recordings.
+// Taken from the rendered line joins (and the verified speaker break in door.mp3).
+export const outsideLineStarts = Object.freeze({
+  hear: [3.874, 9.675, 16.129, 19.207, 22.163, 23.071, 24.679, 25.946],
+  'retry-setting': [1.010, 4.052],
+  connected: [2.856],
+  door: [11.45],
+});
