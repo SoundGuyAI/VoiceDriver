@@ -803,6 +803,273 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           npm run mix:backstory
+      - name: Preserve the published root byte for byte
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > published-root.sha256 <<'ROOT_MANIFEST'
+          83f022a83ebfd36b610eba36496bf5435c630b5181e089cf5d9f1e911310e03c  ./assets/dialogue-map-BjYteyrW.js
+          185a97fd48eb4d602582b438b165c8030038642bf1c38eeae4ca5b6547401bc3  ./assets/dialogue-map-Ckp6aXb-.css
+          728f1de9625cf553fd4fdca889cf7545be2c740ff6f023dbffa62f97ddbbf48d  ./assets/dist-C6ozZMyL.js
+          80fbdf1e9dd6d24e5795c5b105f3b248b83232238addbbdf8e4bd3b374edf335  ./assets/map-playback-Dh4RPQpO.js
+          d2a127557202fb50fe2cb74828bad046d47c002afdd1498140061396accea9ff  ./assets/playback-feedback-BgOiZpTD.js
+          8fa35397424c023771c677d01274e65b971f75b263360439402396c3a540779c  ./assets/player-Bl4e-3s8.js
+          9b18a97ce04742ed6070e745fe3531fcdb3a172343514838deeb7b2e4fde8d53  ./assets/preload-helper-BI6YZ_nB.css
+          20d9bc00228ab83536233010e44bbcb1f7f065d6888902d0ed67e7b10e75c65f  ./assets/preload-helper-L2QmuLCi.js
+          83dbdfd66a71b8c3d77729aaea8a92e7ebb75abd99b2114c169d7da616a14de5  ./assets/seedrandom-CqdzNx4I.js
+          4224a1a6af168f7dc1992d69de8f54700529f286094e9581179bae816f8789b0  ./assets/speech-commands.esm-bz01ixn3.js
+          4e0d8ef19206204a07d37502b6bf17f87c1cc3ceab05323678c26cef3da642b5  ./audio/dungeon/ancestry.mp3
+          c779e7bfe7fdd71487869bac1e6501ca969bf2afc216662bbe0bce4e7c3c8744  ./audio/dungeon/ending-carry.mp3
+          87a300aa54e9e44b934dac2d337d4fd2c63f7b448f360da7dee4b1a53236c3be  ./audio/dungeon/ending-leave.mp3
+          c9129ecf4e1d5ec03e8a1166e681f470f6f8a72dfd43e361c29e72081b99f6d1  ./audio/dungeon/foyer.mp3
+          4e55194dcc6fd40535ad77b4d67d2722056ce699b2963648b47e73b3b91b10ed  ./audio/dungeon/inspect.mp3
+          e11593d97bde75e91528bfcaede7ba9220c333eddc40efb4edf4254c66b7f97c  ./audio/dungeon/junction.mp3
+          27d325699690f9da8c5877ceb00d5f0907ddb3b3a2a5baaec3f2f11ccab439d6  ./audio/dungeon/lantern-door-opened.mp3
+          090fe8d4a362aa7eaad61928b1af3e2654057c3f826ea67edd8fdcde49e8a03c  ./audio/dungeon/lantern-dry-steps.mp3
+          7c44691ee1ef9301bcd5e4066aca8b6855a5f1b0b11aec2a9cba060a751cb6df  ./audio/dungeon/lantern-sluice-cleared.mp3
+          72c6a91b8523cd4fa22e2a88ce22037c6b766a01ac32995ca3aca1b62d7db654  ./audio/dungeon/narrator-identity/ancestry.mp3
+          c77562383294dabfc526059bc2a879907df70546dd00b7e4f203520db78cf06b  ./audio/dungeon/narrator-identity/role.mp3
+          4c841c495a4feed57ef1b66b7c249fb7db36e6f0645e9aa1b520fe1b193e9013  ./audio/dungeon/narrator-v2/ancestry.mp3
+          1dec3850f18e981ff65d55f8393c65810f03ebbe7d16e6a04e004c612237dc85  ./audio/dungeon/narrator-v2/ending-carry.mp3
+          1d98e75e7ebb36776d8b678345d55184d4bf5d80a058419e81011a35e487c3d3  ./audio/dungeon/narrator-v2/ending-leave.mp3
+          15c0a046e5e1cefc0c43b198cc421bfb25bf71486bc34ae923f0d8464ac32d01  ./audio/dungeon/narrator-v2/foyer.mp3
+          bbb1a331970c7e9f3de8cf3abad30df318b0f7a612dbd7e3fd1d96123e50d6dd  ./audio/dungeon/narrator-v2/junction.mp3
+          8fb36f01105c7a3aa464c811686ebf5fa81fc82383151ac6fde6a123e36692b5  ./audio/dungeon/narrator-v2/lantern-door-opened.mp3
+          57098b65e515595338f2a3e005efded736c7feef810c73f48363bef0b426ecc9  ./audio/dungeon/narrator-v2/lantern-dry-steps.mp3
+          b8e813129c74d5d942ad54ed7db1e54f2ffbe4b5de043e322e7140ed655ab4d5  ./audio/dungeon/narrator-v2/lantern-sluice-cleared.mp3
+          1eaa7303d863f629d4d95cb8f19ec1b870380d167378b96eb97d8cdba55d9e28  ./audio/dungeon/narrator-v2/role.mp3
+          fca1ecabbbef4161538975a6039b28cbbb7d040a67aa923db301add94a9b6155  ./audio/dungeon/narrator-v2/sluice-dial.mp3
+          c2031ea68580fecb96ca93f8088f0ad74112d39a0a549e4bfa2865f9b5764347  ./audio/dungeon/narrator-v2/sluice-unmarked.mp3
+          1a0da0e7db6b8481620e91a82619a4378c1ed829f2f502d6998be141d50831d8  ./audio/dungeon/narrator-v2/stair-staff.mp3
+          ec3f25c669cb7feb4acb8936afaa192b1d60ba8e1ca45e7c3300ff8082c688ca  ./audio/dungeon/narrator-v2/stair-token.mp3
+          5f1ef4ad22fcd705dddd7e5db2fd0cbf2c71f5c01de55608eb97b600157a54e1  ./audio/dungeon/narrator-v2/stair-wand.mp3
+          d2161f330286ab25ff9392fdd60ace92f2fb405f9a81a0d87e08443c0471ee55  ./audio/dungeon/role.mp3
+          2abb04b127d68ff6a19e5e3de0db27179a55a4c4b3ff4a0dcb22faefdc7967af  ./audio/dungeon/sluice-dial.mp3
+          237f5d208f61e9e5dbe49187cbd52427c38b345b6648d11a1a6e93149df73baa  ./audio/dungeon/sluice-unmarked.mp3
+          97766ea4ecb1a2334455796efb76bbcce1248c9483e97e7c5fd361ac449eb418  ./audio/dungeon/stair-staff.mp3
+          a946d942096c5bf945fe4254a63eb43dbe834d1548179d5f9486bbc36b7c2783  ./audio/dungeon/stair-token.mp3
+          1c77ae379183555aaac0b0ed5028adf28eef15f8fe66d9a242d876d5f58bdf07  ./audio/dungeon/stair-wand.mp3
+          cf1b1e547b6ae646ac5d7edd29c526197dfabb3dbe3167395d8117ec14e4e9e6  ./audio/female/end.mp3
+          091a06efcb79d9be0173cd68c3b3c4b9732565da389a1d7b838b3f0a64c3e3dc  ./audio/female/intro.mp3
+          09c96b3abb7d773f6f9f25a635548b0e9d9e7b6ad951d94f69197abcd3e718ce  ./audio/female/q2-no.mp3
+          a497f48d757bb9ac46bdbb95bb3b23f4c7bad54c58e4e34578ba833ea6bbde44  ./audio/female/q2-yes.mp3
+          c01c88209f05352c151ae8663b5b9f821821daf94ebaffa1fc474c53f1cb8d88  ./audio/female/q2.mp3
+          5805486f29feb0f2aaa982fcf1a4420d229c7538ee5ef345ec25cc2033168636  ./audio/female/q3-no.mp3
+          57033b44842e1f9e8e13420ee85f014ab15a234bf735bdab9ad98a42734f6092  ./audio/female/q3-yes.mp3
+          efaa3a8189bb7b40887de4b6b3355d33cf1921ec69defd4e17ce0528fe47b3bd  ./audio/female/q3.mp3
+          69894f87ba0821eaa04bb3de03f47dba2477d50cad8bb82aa0220058c736a678  ./audio/female/retry.mp3
+          69fbed198818ea0854b7ee8d5eddf6685ba057af5522be64918955a375365c6c  ./audio/male/end.mp3
+          52eabf85ad7a3cf4eb06ba0a29195d82613bbb9c7e7a571bc3bdd3fe7d73f2e3  ./audio/male/intro.mp3
+          fbcdbbdd2f1494f3d03542a73b11798770ab360dc5127ad28de1edbd6589239a  ./audio/male/q2-no.mp3
+          d9e232bfa5b9edf2babd304f4075743d6a89a4ebbf921ba7028e045cad66198f  ./audio/male/q2-yes.mp3
+          19c241b273a11f69ab5578658e632526e6b053e9fd5ea440672eaa0870fa5874  ./audio/male/q2.mp3
+          7a9c4ca09efa8dd31e600f58f10be2b3deb2472c574a7a86988bcbd2a8ea0812  ./audio/male/q3-no.mp3
+          0feeb1a3e40d8de1fb1063318c7e670f3b8e074a40761c4a0a2213521f0d412e  ./audio/male/q3-yes.mp3
+          874281e336be38491da5514ca408367d5e56ecb1d4c32057b0598887b80341d8  ./audio/male/q3.mp3
+          f95738e86c40bd2a737b2c4ba238c4d753827c7a7a0b01f9ba27fa46fd36dc37  ./audio/male/retry.mp3
+          a813aeddc938c37d6f703f6f63fa6230d44b6310889bfadd2ca630ae943a3099  ./audio/outside-line/ballot.mp3
+          8bb24b414c0a0e9490e1720b49d3331c631179fd3f0ad44a260a0c033a864c0a  ./audio/outside-line/closed.mp3
+          451fa9107b1c030f9587dfd5ff521575f3f49f99054701e0d2082e7576348ad6  ./audio/outside-line/door.mp3
+          205955a2e0c9defbfaaf4351e3728101472369049f29bb7a50ee510bf3572027  ./audio/outside-line/hear.mp3
+          6214c5d585bc77ebbe0c01b94831eb57ed68c0b51fc559e51aaa0eced3e54f17  ./audio/outside-line/help.mp3
+          f994cfd33b57b0b75f92f6e966ff63b76cc5c7fb7c40adefe411155bb4bfd8db  ./audio/outside-line/leave.mp3
+          0fe81ffb376df6d40fae5d873fc056a5c9355d439d24ea5b50dd95998d4dea15  ./audio/outside-line/name.mp3
+          f6111a7a1fdc2cd854848fd24e6474065c186784322c6dace61844c8aef602ee  ./audio/outside-line/open.mp3
+          9046cad2092f3fc3badeba4166a698774e8fb87c44dc4d1e3322a3b6fd4d5ae0  ./audio/story/background/effects/close.mp3
+          ed6e4b11a3839becef36216968ca69cf9e1c9dde10e7e272f805aa309d4c5e87  ./audio/story/background/effects/open.mp3
+          28f4989e9c26ecc3d4deec9c1e86b30f68224a94962b372c465353e99153fcd9  ./audio/story/background/effects/squawk.mp3
+          c20bdc6e35ef1ce5edc8487e168b2f7dc326fb79d4aec55c73e14b1e59024332  ./audio/story/background/female/r01.mp3
+          f27b6148a6e66589fffcb569c9b0fde9e7da60642bf9b8de5f4004d1e70e48d7  ./audio/story/background/female/r02.mp3
+          377fd6899344f91ea74fc6303d5fd499eb91c24c82d169a453d554f10c3501ad  ./audio/story/background/female/r03.mp3
+          39f6e1470684e1848202b7c599700cc8851d7e331fccf47f6909d50f8917306d  ./audio/story/background/female/r04.mp3
+          8aba266f6c03f3683fd420b2ae24aaf7e587406444a4ca5da7107f5890579724  ./audio/story/background/female/r05.mp3
+          bab759a866f17ca672ae7abd8cafdd95ce1044150b05689f72e662918e46225b  ./audio/story/background/female/r06.mp3
+          8f30e61fa4cdc32ebfdb2f9a149b9e6d6ab0b1c7d8a85f9140d32493fdc47087  ./audio/story/background/female/r07.mp3
+          fff3c685b6a450d5b9b2d3a52cac70e49267b4b2413be0483cc2ebae19a2d0bc  ./audio/story/background/female/r08.mp3
+          92841bc841f696228cf079dbb560f654b87a6d8d812152d8161043852f819c54  ./audio/story/background/female/r09.mp3
+          362f4804c6804a99c31c83826b75bd849ab0204ef851a06e39a31a563cac216d  ./audio/story/background/female/r10.mp3
+          0b709c397f79a003126210c684af91b3c544bac643d77c1a2717631a5614da21  ./audio/story/background/female/r11.mp3
+          d175575e04b168ad241c8aeccb9fd5528087fba7e5e5b084c26d1ee1c450a391  ./audio/story/background/female/r12.mp3
+          098c0e3c6152ce94dfcfdb33fe66ef3542a8452847a29358db5777c86e363092  ./audio/story/background/female/r13.mp3
+          b16086cbbafeb8eff3468f3923e4320efe907668f37cd64a9400f9b69cca421b  ./audio/story/background/female/r14.mp3
+          6be8207101e836704d70c60aa2bb57a0cdafd3d578b4aff9d57e9273c76e87d4  ./audio/story/background/female/r15.mp3
+          1a3e821d32093fae2cc20a86acc7fcd1f938bf096a7aa58772c1696c4307ed62  ./audio/story/background/female/r16.mp3
+          2ea59f743d1812cfafb548dd74ed0fccca416231d62fe7fa68f9e5450dbdda44  ./audio/story/background/female/r17.mp3
+          d4ff17de029fb290e8d169bc968cc3fcb83d78d3ea13f309c4428d0c42f475bd  ./audio/story/background/female/r18.mp3
+          a04155334362d34c938896b1b033e3d8cb277640b08a9d3cb382927896b9820a  ./audio/story/background/female/r19.mp3
+          fa277e8df0ff01cc90854d6e96023ae042aed0dba4d8b08d87acbaaf8ec4cd1e  ./audio/story/background/female/r20.mp3
+          b5c4c9566355b5eea7c6d68b934660c7812fce283d175d4698bc6bbc8e77f5d6  ./audio/story/background/female/r21.mp3
+          fd912f44e9ceeffb4df0e657692708e946fd1015e601f6f19504220ef64028b0  ./audio/story/background/female/r22.mp3
+          9d4d097064904d270237c3bdfadaa1e69166884d5fc475098fe5ad8597002aaf  ./audio/story/background/female/r23.mp3
+          167b46dc5d448f4e8b4435d72cc4b0199b8cae737b2b30720f844071887a159b  ./audio/story/background/female/r24.mp3
+          b2cdf5aa385cfbf5a649d774d0f67d2e88b7e090d27c4c0714e8dcf98d8be99a  ./audio/story/background/female/r25.mp3
+          9a1414ddb99e23826f869206fc245df7032841fda04cb894f12638c0e95ef982  ./audio/story/background/female/r26.mp3
+          23a7f26b9a8ba3ff245a3483f07b91857a0c7228a99ae10749795dd45c6f2fb2  ./audio/story/background/female/r27.mp3
+          569a6097c551c993c958d2c10b60a82f51db46b842a0ffb78f34a51c1074db47  ./audio/story/background/female/r28.mp3
+          935b091d20c7b1111dc3f036b8c8849c3092f05373625b600e3c9e914d7d0904  ./audio/story/background/female/r29.mp3
+          8eaa41175aeeff60046fddeec7d5116f9d5dfc33677733707c22cc8cbd2c96c4  ./audio/story/background/female/r30.mp3
+          280d4bfcb8b71961edaf86992f5fc2af6340ddc278038c27e09422b452db8f5f  ./audio/story/background/female/r31.mp3
+          2960b36e27ad9710972f5b669891869d16dae4050739980d2c2e76946aefa9ac  ./audio/story/background/female/r32.mp3
+          cd641a7fe024cebab209ac62681b1d148cbbeec156269bbfa47358c64ac6aeab  ./audio/story/background/female/r33.mp3
+          fb7e3f61f638c8f2c8ea6e5021941d0b751af59fbc099bc64b3c3e84985950f5  ./audio/story/background/female/r34.mp3
+          5dd63def9d2cd77439b05c1dc7fffab334b9152fba6ff3d59c8cc80103bcbe13  ./audio/story/background/female/r35.mp3
+          0c0df863c29ba878ed9ec58aa661987436ce0703a9bbae469e8a768b1de22ab7  ./audio/story/background/male/r01.mp3
+          40a2f0f56e0c60b8b2c3da8b4e35a7e11438064c5470efeb91a8da68e512afb0  ./audio/story/background/male/r02.mp3
+          05cc2f3373ffb2f932c981a31af989094d9c4ab2e51695240768f9ed117f95ba  ./audio/story/background/male/r03.mp3
+          a34b93538a8d299844e4b7e17539b0ec5d58fc236d0a7e72072ebcbc38a60488  ./audio/story/background/male/r04.mp3
+          f9d8eee6b96984d2daab9016b76f92dfaa39a01503ef5e9a09ee019d3dfc21bc  ./audio/story/background/male/r05.mp3
+          e005e6f5ccc1cd11c66ad971582717c2fac500b695bd88d981807a42d090b4de  ./audio/story/background/male/r06.mp3
+          cbb2011a2e43fc8b46f5b9e1a9c55fa37196f9f43c40847e6ce60ec206b59d52  ./audio/story/background/male/r07.mp3
+          aafef2eb25604488678d68ceb8c7a537f2b49e0ebf930ef38d741c5cef60158f  ./audio/story/background/male/r08.mp3
+          5b0424e55989cf0a80c33c55c9cfb65e8675deed735038a1a8c7789373427e71  ./audio/story/background/male/r09.mp3
+          6c7a0da5e8f74fffc54887e5df1a910f7d8bf6824cb927c4a3d05be91be5cfd1  ./audio/story/background/male/r10.mp3
+          6d5e608820304cb095dcfa7990d5eb527de43adaea86e8f755d189cd28714c4c  ./audio/story/background/male/r11.mp3
+          bf923d480342eb74093e989670f7bfe2f02a991f4639b87ba195747bc3a811eb  ./audio/story/background/male/r12.mp3
+          9827904bad69537c5fc864f3924061ec20be24051cc3b0165fba9acfc5346654  ./audio/story/background/male/r13.mp3
+          f9bc7b621037ede2b20dc1ea45c26123b3ef30fb4ae7a3355d05a1936f57f042  ./audio/story/background/male/r14.mp3
+          9186ba81a457d41908e7840c3b3ffcd06f804c099e3b7594b73ce4559af505da  ./audio/story/background/male/r15.mp3
+          b5fa8289cac9454329118c035786bf818eb35685185f2ad48806fd36f9c23bfa  ./audio/story/background/male/r16.mp3
+          f79577d50d9ac4d8c4eef97edd95e77fc00138c8ece6e9432f658a504ac6b5cd  ./audio/story/background/male/r17.mp3
+          a2e5cb919f9a00166c0f43cfcc94dde88cca32a2e3261c211b17697dbfae879c  ./audio/story/background/male/r18.mp3
+          ca945a7fc685d3248559da95e3394f0c6c4efb5b7eefa5ebb5ca2954932843ae  ./audio/story/background/male/r19.mp3
+          56df1b8f704cf1280687ff9a9365bc2df6c69792bb6ddb7a62aa65a8b80d2ce3  ./audio/story/background/male/r20.mp3
+          e9dd4bd913b4d19f42283a4a122ca5d6c2119c5bcf6b25e7176dfd78def942e3  ./audio/story/background/male/r21.mp3
+          a64205834ecaf56883be7a7f348412b33b3d9eb869590de9fbfa83f54fc82eb5  ./audio/story/background/male/r22.mp3
+          0ec830a15aab11985aa0e63bec71bd5fc27de4daffd11fbbde62f3680c8ae76f  ./audio/story/background/male/r23.mp3
+          ac8ebaa3bfef612c5b60653e2220a6baf3ac2b9743d15f2075441a179ee7d836  ./audio/story/background/male/r24.mp3
+          6df34b6bdf0dd632789dcd922a19c293254566d5942d4905b40ce7e603a082ce  ./audio/story/background/male/r25.mp3
+          f1db8d0e8a4c3efa4f591acdcee9d1aa6e917f84cb1af3ade08d267fc3307f12  ./audio/story/background/male/r26.mp3
+          5e81c29f5b865b293f4c284c8148e620cd476633ad4b07745ceb9ff22ab8322d  ./audio/story/background/male/r27.mp3
+          4d81ab9e0b9e72062b42d34f4fe8353505fd24f9d13ba33a6ed7e6c469d80da0  ./audio/story/background/male/r28.mp3
+          fd248cc28f9daf1070ee1ffae5acf63a3cbf7fb268a95038e54919fddd574632  ./audio/story/background/male/r29.mp3
+          78265eaefdb3ca61dbe2b1f4627eb2d714a61e1f94d670e1c94a841fc93e1a76  ./audio/story/background/male/r30.mp3
+          d4bd692349fa4ea4f47f44fb25d7fb6e8ee2f08bb8a6533347817620fc6ae2c6  ./audio/story/background/male/r31.mp3
+          0dfd01900e393b12eb8d5210417fc7c93c75a90aa7ca23ad35470208a890ee39  ./audio/story/background/male/r32.mp3
+          07416879b5744551ad92e1aed7a88bf4e1deded75c44f387d0029100e012026c  ./audio/story/background/male/r33.mp3
+          5cf7ce18f2397c628ded4e489236572f4597ad8965e7126c6eadbae53646d0c8  ./audio/story/background/male/r34.mp3
+          98b2fc6c92e87dd9d78a1ee6a3d31d88c59d6e2dd2a0b217015d3fc890ae76d1  ./audio/story/background/male/r35.mp3
+          7d9f2a27c51bd16bc98e03e35029df5a49d93e236c2b05e2ce80bf2a9eee3885  ./audio/story/cypher/female/c01.mp3
+          a7cdb5ba0c615e8de7a35c25d8ee71ff31e586d8b8f5426ce3f85e4923f034cb  ./audio/story/cypher/female/c02.mp3
+          c88f607c72efb42318fdad9bd8f02a6cfc0ecb7a6d1c0d14b70c38b5dbdfd57d  ./audio/story/cypher/female/c03.mp3
+          776124c11df2c521396744350115b150b62cc701093fa854d04d884845c88013  ./audio/story/cypher/female/c05.mp3
+          10d1066b6edc18b7d33964d68131e2ea44e733f059c752a6f6a6713f9c894455  ./audio/story/cypher/female/c06.mp3
+          327add7369b08eaba116643e8c9d5e986381e3b180c5d92a7e555d540c5bfcc8  ./audio/story/cypher/female/c07.mp3
+          6793e7413e3ed7da2bf15f025aa371f834397acf531d6ec298dbf559a829e6bc  ./audio/story/cypher/female/c08.mp3
+          ef6d356d01c4d34eaa2dd1192436c0111a57d19bffd3d1b2129c0ae6aec8dd4d  ./audio/story/cypher/female/c10.mp3
+          68b15da62a0a294d2e8b3a892eb8ec0ad39431e3347c3e77ef45bef36cf93742  ./audio/story/cypher/female/c11.mp3
+          cb828d2a50770e5df0c798292356e0d8bc719f805bf3d83fbfe11dda188ccca8  ./audio/story/cypher/female/c12.mp3
+          d2886ae1f2d47dd807636af7ea78d1cb35d940b561bae7abfc5dba6908af7f1c  ./audio/story/cypher/female/c13.mp3
+          1fae0f6bd64e8b1a67374b6cc328b93c0a5fff7a513644930038daea097c0ff9  ./audio/story/cypher/female/c15.mp3
+          4d754ebecb6c52ff87b4fa3b403b725dda8ed372aad7ba72426ca15b123caa77  ./audio/story/cypher/female/c17.mp3
+          cb74bd65db1e2199a540e65b854d319f146f8a421f50aee300ba75c7a8853cc4  ./audio/story/cypher/male/c01.mp3
+          46ff1c7d461c2cc963921fcff7f241af097014af0ff2a13eaa09f4f54c1ae60a  ./audio/story/cypher/male/c02.mp3
+          33b5a1315fdee7440193fa06594f637f54c3f25c0fd93760b8d6920292803ae2  ./audio/story/cypher/male/c03.mp3
+          340382da6ecde709f97595cf096ab71361499bf1abab4e01fb20b94512a44da3  ./audio/story/cypher/male/c05.mp3
+          ef5364847b8bcdb67825aa9fdf39791e910a0e79586127cc0dc16f0dd3186272  ./audio/story/cypher/male/c06.mp3
+          8c59564dd565fe6abc43db707410f3c17afe315d1c56132cddc6a39e070dfcbe  ./audio/story/cypher/male/c07.mp3
+          2ed49d8e5cded96192c67cad800fb88be5d2e79e9d7ca1a2d222be0f17895e09  ./audio/story/cypher/male/c08.mp3
+          8c740680b88c907b50aeaf3658e2df1bc7d67374cc39e42a02b1e0e70f0f41e9  ./audio/story/cypher/male/c10.mp3
+          1697507adaaed5e8fa0ced31c9c9c24631de7056e9ec463bc3a59de5db3e443d  ./audio/story/cypher/male/c11.mp3
+          fe18caec4ca2b78cea81f22d03d81313c6ed0307dd68161b74464c48940c84eb  ./audio/story/cypher/male/c12.mp3
+          38278e64fb94b89499b7086aec07b58f86ca0877910faedfc278d3f93d1618c9  ./audio/story/cypher/male/c13.mp3
+          0628d823985f718b05c749888932e4db876ccdca3854287a873ee2d3ea7313fa  ./audio/story/cypher/male/c15.mp3
+          703ab58db935bb4436b6f8b0863340654ad1bc3704e51cf5503cb8708827832c  ./audio/story/cypher/male/c17.mp3
+          e9a40a3b4bd83a782d3e85494ecf98012c172e212b714e7790d36436402038cc  ./audio/story/effects/close.mp3
+          12baa715f32788ee18ae07b3a1545cdeb0e6b7afd352f09434846591bdd1f115  ./audio/story/effects/glitch.mp3
+          ef1a20faa04a784c2a74cc9e95e84b28d8fadef389408176ef4dd5cac587d353  ./audio/story/effects/open.mp3
+          c93ac9e76acf96b0ea437bce2a3141e9f8b3932ac6846edc6f6c683be5617dd2  ./audio/story/effects/shimmer.mp3
+          072610d217dda5a288f29ecd6ba5b2492ec0609a148de4d8cddd9caef7fb860e  ./audio/story/effects/squawk.mp3
+          9b2c857d7fe901b8d140c2e71d2235e013926debe8129ba2d656beeee25a1b58  ./audio/story/narrator/female/n01.mp3
+          2a33aea5c2ae758d43552ef085741c63a3d6d5fb7a07046e4f1c4ccf87b73324  ./audio/story/narrator/female/n03.mp3
+          28ad5fccebf240ca3246394d3dabca0c2a405082161ea157f84e6202ece3450f  ./audio/story/narrator/female/n04.mp3
+          6486527c022452ee8acad963bd5d91b617e73bacc8c84f10a6a795905bc05e90  ./audio/story/narrator/female/n05.mp3
+          826ce6301e6dcd43a219edd42cf271760b6b336d04bb04559c8b30c75fc195bd  ./audio/story/narrator/female/n07.mp3
+          669eeebd96252cb6d4b6e1cdfa8c9ae60fe7db73e3b4df754d354e6f861ae051  ./audio/story/narrator/male/n01.mp3
+          9ac753236fd0cac9114786fc057475ca6c7b8acfb9d6ba3ac06bba2c0c64a8a7  ./audio/story/narrator/male/n03.mp3
+          dfbcda8cbb249d67ef7ff6bce5215d1a4bea4c3b7cb51267ccea0fcae846475e  ./audio/story/narrator/male/n04.mp3
+          18302a304181576a0625b47035102092e14bfd778a11df45838511783d91943f  ./audio/story/narrator/male/n05.mp3
+          3c309b6ec8c860eef87c58e7577816d7202ed6c2377162923e993e67c81a5de9  ./audio/story/narrator/male/n07.mp3
+          502e10473b9cfe7d1d70b1d348c0dce881221a392f7085d34b1a8ab6f5a2d435  ./dialogue-map.html
+          7c1fc77f3d9d4a03bc9163e6cee8c37c117563aba91498ca2b5a6a38f0d2ef9b  ./dungeon-map.html
+          2d9e9de16b8441b63c8cf7d79a7c27fd3a4baea44a3df4f22fc81305752244b7  ./index.html
+          c9f214d6e496c17ce6ba2689f5d308812d939b9c7b232f19cbda3b3d4f52a7ba  ./safety-notice.html
+          ROOT_MANIFEST
+          python3 - <<'PRESERVE_ROOT'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256
+          from pathlib import Path
+          from re import fullmatch
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          root = Path('dist')
+          manifest = {}
+          for row in Path('published-root.sha256').read_text().splitlines():
+              digest, rel = row.split('  ./', 1)
+              manifest[rel] = digest
+          actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
+          if actual != manifest.keys():
+              raise SystemExit(f'Existing root paths would change: {sorted(actual ^ manifest.keys())}')
+
+          def preserve(entry):
+              rel, digest = entry
+              path = root / rel
+              if sha256(path.read_bytes()).hexdigest() == digest:
+                  return 0
+              # Re-encoding with different FFmpeg releases can change the published radio mix.
+              # Reuse the old bytes only for those known files and only if they match exactly.
+              if not fullmatch(r'audio/story/background/(female|male)/r\d{2}\.mp3', rel):
+                  raise ValueError(f'Existing root file would change: {rel}')
+              url = 'https://soundguyai.github.io/VoiceDriver/' + quote(rel, safe='/')
+              req = Request(url, headers={'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache'})
+              with urlopen(req, timeout=20) as res:
+                  if res.status != 200 or res.geturl() != url:
+                      raise ValueError(f'Unexpected response for {rel}')
+                  data = res.read()
+              if sha256(data).hexdigest() != digest:
+                  raise ValueError(f'Published bytes no longer match: {rel}')
+              path.write_bytes(data)
+              return 1
+
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              recovered = sum(pool.map(preserve, manifest.items()))
+          print(f'Preserved {len(manifest)} published root files exactly ({recovered} reused).')
+          PRESERVE_ROOT
+      - name: Build the pinned Outside Line PR preview at /pr-3/
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview=$(mktemp -d "$RUNNER_TEMP/voicedriver-pr-3.XXXXXX")
+          git -C "$preview" init -q
+          git -C "$preview" fetch -q --depth=1 https://github.com/SoundGuyAI/VoiceDriver.git refs/pull/3/head
+          test "$(git -C "$preview" rev-parse FETCH_HEAD)" = b6d07e3b8a6494a0741d5ffb9076832c5213b5ba
+          test "$(git -C "$preview" rev-parse 'FETCH_HEAD^{tree}')" = 15a137b5a75708c38b28867e2ea8fa6040c7dd31
+          git -C "$preview" checkout --quiet --detach FETCH_HEAD
+          (
+            cd "$preview"
+            npm ci
+            npm test
+            npm run build
+            npm run mix:backstory
+          )
+          test ! -e dist/pr-3
+          mkdir dist/pr-3
+          cp -a "$preview/dist/." dist/pr-3/
+          cp dist/safety-notice.html dist/pr-3/safety-notice.html
+          python3 - <<'LINK_NOTICE'
+          from pathlib import Path
+          import re
+
+          root = Path('dist/index.html').read_text()
+          approved = re.search(r' · <a class="map-link" href="\./safety-notice\.html">Safety Notice</a>', root)
+          assert approved is not None
+          path = Path('dist/pr-3/index.html')
+          page = path.read_text()
+          marker = 'The Lantern Below story tree (spoilers)</a></nav>'
+          assert page.count(marker) == 1
+          path.write_text(page.replace(marker, marker[:-6] + approved[0] + marker[-6:]))
+          LINK_NOTICE
+          (cd dist && sha256sum --quiet --strict -c ../published-root.sha256)
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
