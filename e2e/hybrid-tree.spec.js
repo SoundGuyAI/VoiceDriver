@@ -46,13 +46,15 @@ for(const width of [320,390,1280])test(`tree hybrid branch taps, sticky playback
  await page.locator('#map-start-hybrid').click();await expect(page.locator('#map-receiver-state')).toContainText('Prepare the selected voice receiver');
  await prep(page,'map-');await page.locator('#map-start-hybrid').click();
  await expect(page.locator('#hear')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-jump')).not.toBeChecked();
- await expect(page.locator('.map-choice')).toHaveCount(0);await page.locator('#map-skip').click();await page.clock.runFor(510);
+ await expect(page.locator('.map-choice')).toHaveCount(0);await page.locator('#map-skip').click();
+ expect(await page.evaluate(()=>window.seeks.at(-1))).toBe(3.874);await expect(page.locator('.map-choice')).toHaveCount(0);await finish(page);
  await expect(page.locator('#connected .map-choice')).toHaveText('Yes');await expect(page.locator('#retry-setting .map-choice')).toHaveText('No');
  await word(page,'yes');await expect(page.locator('#connected')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-heard')).toHaveText('Heard: yes');
  if(width!==320)await page.screenshot({path:`/downloads/voice-driver-tree-heard-${width}.png`});
  await finish(page);await expect(page.locator('#microwave')).toHaveAttribute('aria-current','step');await finish(page);await page.locator('#wait-one .map-choice').click();await expect(page.locator('#wait-one')).toHaveAttribute('aria-current','step');
  await page.locator('#map-jump').check();await page.locator('#wait-two h2 a').click();await expect(page.locator('#wait-two')).toHaveAttribute('aria-current','step');
  expect(await page.evaluate(()=>window.started.at(-1))).toMatch(/microwave-wait.mp3$/);await page.locator('#map-skip').click();
+ expect(await page.evaluate(()=>window.seeks.at(-1))).toBe(2.25);await finish(page);
  await expect(page.locator('#microwave-right')).toHaveAttribute('aria-current','step');
  if(width!==320)await page.screenshot({path:`/downloads/voice-driver-tree-jump-${width}.png`});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

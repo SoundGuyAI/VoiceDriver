@@ -9,7 +9,7 @@ for(const width of [320,390,1280])for(const kind of ['outside','dungeon'])test(`
  await expect(page.getByText('Story spoilers ahead.',{exact:false})).toBeVisible();
  await expect(page.locator('#story-tree article')).toHaveCount(0);
  const gate=page.getByRole('button',{name:'Reveal the tree'});await gate.focus();await page.keyboard.press('Enter');
- await expect(page.locator('#story-tree article')).toHaveCount(dungeon?14:13);
+ await expect(page.locator('#story-tree article')).toHaveCount(dungeon?14:27);
  await expect(page.locator('details')).toHaveCount(0);
  const expected=dungeon?[['foyer','inspect'],['foyer','skip-inspect'],['inspect','junction'],['skip-inspect','junction'],['junction','sluice'],['junction','stair'],['sluice','sluice-cleared'],['sluice','dry-steps'],['stair','dry-steps'],['stair','door-opened'],['sluice-cleared','lantern'],['dry-steps','lantern'],['door-opened','lantern'],['lantern','ending-carry'],['lantern','ending-leave']]:[['hear','retry-setting'],['hear','connected'],['retry-setting','retry-mic'],['retry-setting','connected'],['retry-mic','retry-one'],['retry-mic','connected'],['retry-one','retry-loop'],['retry-one','connected'],['retry-loop','connected'],['connected','microwave'],['microwave','wait-one'],['microwave','wait-two'],['microwave','wait-three'],['wait-one','microwave-cold'],['wait-two','microwave-right'],['wait-three','microwave-hot']];
  for(const [from,to] of expected){const wire=page.locator(`path[data-from=${from}][data-to=${to}]`);await expect(wire).toHaveAttribute('d',/^M .* C /);expect(await wire.evaluate(p=>p.getTotalLength())).toBeGreaterThan(30);}
