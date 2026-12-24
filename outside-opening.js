@@ -55,6 +55,10 @@ export const hearingRetries = Object.freeze({
     lines: [['Nico', "Hold still. I'll try this side. Can you hear me now? Yes or no."]],
     question: 'Can you hear me now?',
   },
+  'retry-case': {title:'Check the case',lines:[['Mira','Wait. The case is covering the bottom. Can you hear us now?']],question:'Can you hear us now?'},
+  'retry-table': {title:'Set it on the table',lines:[['Nico',"I'll put it on the table. How about there? Can you hear us?"]],question:'How about there? Can you hear us?'},
+  'retry-meter': {title:'Watch the meter',lines:[['Mira','The little line moved. Try again. Can you hear me?']],question:'Can you hear me?'},
+  'retry-still': {title:'Hold still',lines:[['Nico',"Don't move anything. I'll ask from here. Can you hear us now?"]],question:'Can you hear us now?'},
   'retry-keep-trying': {
     title: 'Keep trying',
     lines: [
@@ -68,7 +72,8 @@ export const hearingScenes = Object.freeze(['hear', 'retry-setting', 'retry-mic'
 export const openingRecordings = Object.freeze([...hearingScenes.slice(0, -1), ...Object.keys(hearingRetries), 'connected']);
 const rotatingRetries = ['retry-closer', 'retry-side', 'retry-one'];
 export function hearingRetry(step) {
-  return step === 10 ? 'retry-keep-trying' : rotatingRetries[(step - (step > 10 ? 11 : 4)) % rotatingRetries.length];
+  const first=['retry-closer','retry-side','retry-case','retry-table','retry-meter','retry-still','retry-keep-trying'];
+  return first[step-4]??rotatingRetries[(step-11)%rotatingRetries.length];
 }
 
 // Start offsets for each line after the first in continuous recordings.

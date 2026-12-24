@@ -1,7 +1,9 @@
 export const COMMANDS = ['yes', 'no', 'left', 'right'];
 export function parseCommand(text, allowed = COMMANDS) {
   const word = String(text).toLowerCase().trim().replace(/[.!?,]+$/u, '');
-  const command = ({'1':'one','2':'two','3':'three','5':'five'})[word] ?? word;
+  const digits=['zero','one','two','three','four','five','six','seven','eight','nine'];
+  if(allowed.includes('long-number')&&(/^[1-9]\d+$/.test(word)||/^(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)$/.test(word)))return 'long-number';
+  const command = /^\d$/.test(word) ? digits[Number(word)] : word;
   return allowed.includes(command) ? command : null;
 }
 export function classify(labels, scores, threshold = .8, allowed = COMMANDS) {

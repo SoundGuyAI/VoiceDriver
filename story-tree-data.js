@@ -19,17 +19,28 @@ export const outsideRows=[
  [hearNode(retryMic,'Can you hear them after Nico switches microphones?', 'Let Mira speak alone.',true)],
  [hearNode(retryOne,'Can you hear Mira on her own?', 'Keep trying different approaches.',true)],
  [outsideNode('retry-loop','Nico and Mira keep changing how they try. Only a Yes moves on.',[go(retryLoop,'yes','Yes','Join the same weak-connection beat.')],{
-   note:'No stays on this card and plays another check. Around the tenth No, Nico nearly gives up and Mira asks him to keep trying.',
+   note:'No stays on this card and plays another check. On the tenth No, Nico nearly gives up and Mira asks him to keep trying.',
    lines:[...Object.values(hearingRetries),episode['retry-one']].map(beat=>({label:beat.title,lines:beat.lines.map(([who,line])=>`${who}: ${line}`)})),
  })],
  [outsideNode('connected','Every yes comes here. The call works, but only one word gets through at a time.',[go(connected,'continue',null,'Continue to the first question.')],{kind:'join'})],
  [outsideNode('microwave','Nico and Mira give the assistant a small kitchen job: pick a number.',[
    edge('wait-one','1','They set one minute.'),edge('wait-two','2','They set two minutes.'),edge('wait-three','3','They set three minutes.'),
- ])],
+ ],{note:'A spoken number of four or higher plays another question on this card.',lines:[{lines:episodeLines('microwave')},{label:'If the number is too high',lines:episodeLines('microwave-too-long')}]})],
  ['one','two','three'].map(word=>node(`wait-${word}`,episode['microwave-wait'].title,`They set ${word} ${word==='one'?'minute':'minutes'} and talk while they wait.`,[
    go(nextState(microwave,word),'continue',null,'Hear what happens when the microwave beeps.'),
  ],{lines:[{lines:episodeLines('microwave-wait')}]})),
- ['microwave-cold','microwave-right','microwave-hot'].map(id=>outsideNode(id,'The kitchen test ends here. What happens next is still open.',[],{kind:'end'})),
+ ['microwave-cold','microwave-right','microwave-hot'].map(id=>outsideNode(id,'The number changes Nico and Mira’s lunch.',[edge('control-arrive',null,'The line moves to another room.')],{kind:'approach'})),
+ [outsideNode('control-arrive','A junior worker and his boss are on shift. The cleaner stops by.',[edge('control-code',null,'A buzzer sounds.')],{kind:'join'})],
+ [outsideNode('control-code','The boss reads a fresh four-digit code for this playthrough.',[edge('control-app',null,'Eli shows Grant the assistant.')])],
+ [outsideNode('control-app','Sam returns and gets invited to try the app.',[edge('control-lottery',null,'Sam asks the assistant for seven digits.')])],
+ [outsideNode('control-lottery','Give one digit at a time. The story keeps all seven in order.',[edge('control-done',null,'After the seventh digit.')],{note:'The first six digits stay on this card. Nothing is drawn or announced in this beat.'})],
+ [outsideNode('control-done','Sam has written down the numbers.',[edge('dorm-start',null,'The line moves to a dorm room.')])],
+ [outsideNode('dorm-start','Dev and Jules make the assistant their magic eight ball.',[edge('dorm-plant-yes','Yes','The plant is mad.'),edge('dorm-plant-no','No','The plant is not mad.')])],
+ ['yes','no'].map(word=>outsideNode(`dorm-plant-${word}`,'Dev accepts the verdict.',[edge('dorm-pizza',null,'Jules asks next.')],{kind:'approach'})),
+ [outsideNode('dorm-pizza','Should Jules apologize to the pizza place?',[edge('dorm-pizza-yes','Yes','Make an apology.'),edge('dorm-pizza-no','No','Leave it alone.')],{kind:'join'})],
+ ['yes','no'].map(word=>outsideNode(`dorm-pizza-${word}`,'Jules reacts to the advice.',[edge('dorm-laundry',null,'Dev has one more question.')],{kind:'approach'})),
+ [outsideNode('dorm-laundry','Will Dev’s laundry come back?',[edge('dorm-laundry-yes','Yes','There is still hope.'),edge('dorm-laundry-no','No','It may be gone.')],{kind:'join'})],
+ ['yes','no'].map(word=>outsideNode(`dorm-laundry-${word}`,'End of beat one. No later scenes yet.',[],{kind:'end'})),
 ];
 
 export function collectDungeonMap(){

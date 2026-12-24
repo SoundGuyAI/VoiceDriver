@@ -1,10 +1,19 @@
-import { microwave, microwaveChoices, microwaveLineStarts, microwaveResult } from './outside-microwave.js';
+import {beatOne,beatOneLineStarts,digitWords,freshGameCode} from './outside-beat-one.js';
+import { microwave, microwaveChoices, microwaveVoiceChoices, microwaveLineStarts, microwaveResult } from './outside-microwave.js';
 import { hearingRetries, hearingRetry, hearingScenes, opening, openingRecordings, outsideLineStarts } from './outside-opening.js';
 
 export const initialState = {scene:'hear',nameChecks:0,outcome:null};
+let previousGameCode;
+function drawGameCode(){
+  const code=freshGameCode();
+  previousGameCode=code===previousGameCode?String(1000+(Number(code)-999)%9000):code;
+  return previousGameCode;
+}
+export const startOutside=(code=drawGameCode())=>({...initialState,code,lotteryDigits:[]});
 export const episode = {
   ...opening,
   ...microwave,
+  ...beatOne,
   'retry-loop':{...hearingRetries['retry-closer'],title:'Keep trying',act:'01 · Hearing retries'},
   name:{title:'The other end',act:'02 · Word check',lines:[['Mira',"Where we live, the same system picks our shifts and who gets a room. The relay won’t let us tell you when or where this is. It barely has enough power to hear two words back. Quick check: did we say your name? Yes or no."]],question:'Did they say your name?'},
   help:{title:'One decision',act:'03 · Consent',lines:[['Nico',"We picked somebody the system doesn’t know. That’s you. We’re trying to make one decision without it tonight. Will you help us? Yes or no."]],question:'Will you help?'},
@@ -19,7 +28,7 @@ export function nextState(state, choice) {
   const next = (scene, patch={})=>({...state,notice:undefined,scene,...patch});
   const hearing=hearingScenes.indexOf(state.scene);
   if(hearing!==-1){
-    if(choice==='yes')return {...initialState,scene:'connected'};
+    if(choice==='yes'){const {retryStep,notice,...rest}=state;return {...rest,scene:'connected'};}
     if(choice==='no'){
       if(hearing<3)return next(hearingScenes[hearing+1]);
       // Only the first ten misses matter. After that, cycle a bounded set of reads.
@@ -30,8 +39,26 @@ export function nextState(state, choice) {
   }
   switch(state.scene){
     case 'connected': if(choice==='continue')return next('microwave'); break;
-    case 'microwave': if(microwaveChoices.includes(choice))return next('microwave-wait',{minutes:choice}); break;
+    case 'microwave': case 'microwave-too-long':
+      if(microwaveChoices.includes(choice))return next('microwave-wait',{minutes:choice});
+      if(microwaveVoiceChoices.includes(choice))return next('microwave-too-long');
+      break;
     case 'microwave-wait': if(choice==='continue'&&microwaveResult[state.minutes])return next(microwaveResult[state.minutes]); break;
+    case 'microwave-cold': case 'microwave-right': case 'microwave-hot': if(choice==='continue')return next('control-arrive'); break;
+    case 'control-arrive': if(choice==='continue')return next('control-code'); break;
+    case 'control-code': if(choice==='continue')return next('control-app'); break;
+    case 'control-app': if(choice==='continue')return next('control-lottery',{lotteryDigits:[]}); break;
+    case 'control-lottery': {
+      if(!digitWords.includes(choice))break;
+      const lotteryDigits=[...(state.lotteryDigits??[]),digitWords.indexOf(choice)];
+      return next(lotteryDigits.length===7?'control-done':'control-lottery',{lotteryDigits});
+    }
+    case 'control-done': if(choice==='continue')return next('dorm-start'); break;
+    case 'dorm-start': if(['yes','no'].includes(choice))return next(`dorm-plant-${choice}`); break;
+    case 'dorm-plant-yes': case 'dorm-plant-no': if(choice==='continue')return next('dorm-pizza'); break;
+    case 'dorm-pizza': if(['yes','no'].includes(choice))return next(`dorm-pizza-${choice}`); break;
+    case 'dorm-pizza-yes': case 'dorm-pizza-no': if(choice==='continue')return next('dorm-laundry'); break;
+    case 'dorm-laundry': if(['yes','no'].includes(choice))return next(`dorm-laundry-${choice}`); break;
     case 'name':
       if(choice==='no')return next('help');
       if(choice==='yes')return state.nameChecks ? next('paused') : next('name',{nameChecks:1,notice:'Nico and Mira used their own call signs. They haven’t said yours.'}); break;
@@ -45,18 +72,30 @@ export function resultFor(outcome){
   return outcome==='open'?'The neighbor has a seat and a vote. The building recorded Nico reopening the room.':outcome==='closed'?'The room stays off the building log. The neighbor was heard but couldn’t vote.':null;
 }
 
-export const recordedScenes = Object.freeze([...openingRecordings,...Object.keys(microwave),'name','help','door','open','closed','ballot','leave']);
+export const recordedScenes = Object.freeze([...openingRecordings,...Object.keys(microwave),...Object.keys(beatOne),'name','help','door','open','closed','ballot','leave']);
 export const outsideAudioPath=scene=>recordedScenes.includes(scene)?`./audio/outside-line/${scene==='hear'?'opening-hear':scene}.mp3`:null;
 
 function recordingKey(state){return state.scene==='retry-loop'?hearingRetry(state.retryStep):state.scene;}
 export function outsideBeat(state){
   const id=recordingKey(state);
   const beat=hearingRetries[id]??episode[id];
-  return {...beat,clip:outsideAudioPath(id),lineStarts:outsideLineStarts[id]??microwaveLineStarts[id]};
+  const result={...beat,clip:outsideAudioPath(id),lineStarts:outsideLineStarts[id]??microwaveLineStarts[id]??beatOneLineStarts[id]};
+  if(id==='control-code'&&state.code){
+    result.lines=[...beat.lines,['Grant',state.code.split('').join(' ')+'.']];
+    result.extraClips=state.code.split('').map(d=>`./audio/outside-line/control-digit-${d}.mp3`);
+  }
+  if(id==='control-lottery'){
+    const n=state.lotteryDigits?.length??0;
+    result.question=`Digit ${n+1} of 7.`;result.choices=digitWords;
+    if(n)result.clip=null;
+  }
+  return result;
 }
 
 export function outsideChoices(state){
   const beat=outsideBeat(state);
   return beat.choices??(beat.question?['yes','no']:[]);
 }
-export const outsidePlaytestEnd = 'End of this playtest. The next scene is not written yet.';
+export const outsidePlaytestEnd = 'End of this playtest. Later beats are not included.';
+
+export function outsideVoiceChoices(state){return ['microwave','microwave-too-long'].includes(state.scene)?microwaveVoiceChoices:outsideChoices(state);}

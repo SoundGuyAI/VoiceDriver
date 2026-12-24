@@ -14,3 +14,5 @@ body[data-hybrid=true]:not([data-story=dungeon]) .player>label,body[data-hybrid=
 body[data-active=false] .player>.signal{height:44px;margin:9px 0}body[data-active=false] #caption{min-height:0;margin-bottom:8px}body[data-active=false] #stop{display:none}
 
 body[data-story=outside][data-active=true] #caption{max-height:clamp(9rem,25svh,16rem);overflow:auto;overscroll-behavior:contain;padding-inline-end:8px}
+
+#outside-numbers:not([hidden]){display:flex;flex-wrap:wrap;gap:8px}#outside-numbers button{flex:0 0 44px;min-width:44px;margin:0;padding:8px}
