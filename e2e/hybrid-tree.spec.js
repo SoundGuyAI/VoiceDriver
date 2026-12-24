@@ -26,8 +26,8 @@ test('outside hybrid Skip Line opens the choice; accepted voice is colored durin
  await word(page,'yes');await expect(page.locator('#state')).toHaveText('Weak connection');await expect(page.locator('#voice-detected')).toHaveText('Heard: yes');
  await expect(page.locator('.player')).toHaveAttribute('data-heard','yes');await expect(page.locator('#yes')).toBeDisabled();
  await page.locator('.player').screenshot({path:'/downloads/voice-driver-hybrid-390.png'});
- await page.clock.runFor(2500);await expect(page.locator('#voice-detected')).toBeHidden();await finish(page);await expect(page.locator('#state')).toHaveText('The other end');await finish(page);
- await page.locator('#no').click();await expect(page.locator('#state')).toHaveText('One decision');await expect(page.locator('#voice-detected')).toBeHidden();
+ await page.clock.runFor(2500);await expect(page.locator('#voice-detected')).toBeHidden();await finish(page);await expect(page.locator('#state')).toHaveText('Something easy');await finish(page);
+ await page.locator('#outside-two').click();await expect(page.locator('#state')).toHaveText('While it runs');await expect(page.locator('#voice-detected')).toBeHidden();
  expect(await page.evaluate(()=>window.paused[0])).toMatch(/opening-hear\.mp3$/);
 });
 test('dungeon main hybrid preserves answer gating and normal save semantics',async({page})=>{
@@ -50,10 +50,10 @@ for(const width of [320,390,1280])test(`tree hybrid branch taps, sticky playback
  await expect(page.locator('#connected .map-choice')).toHaveText('Yes');await expect(page.locator('#retry-setting .map-choice')).toHaveText('No');
  await word(page,'yes');await expect(page.locator('#connected')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-heard')).toHaveText('Heard: yes');
  if(width!==320)await page.screenshot({path:`/downloads/voice-driver-tree-heard-${width}.png`});
- await finish(page);await expect(page.locator('#name')).toHaveAttribute('aria-current','step');await finish(page);await page.locator('#help .map-choice').click();await expect(page.locator('#help')).toHaveAttribute('aria-current','step');
- await page.locator('#map-jump').check();await page.locator('#closed h2 a').click();await expect(page.locator('#closed')).toHaveAttribute('aria-current','step');
- expect(await page.evaluate(()=>window.started.at(-1))).toMatch(/closed.mp3$/);await page.locator('#map-skip').click();
- await page.locator('#ballot .map-choice').click();await expect(page.locator('#ballot')).toHaveAttribute('aria-current','step');
+ await finish(page);await expect(page.locator('#microwave')).toHaveAttribute('aria-current','step');await finish(page);await page.locator('#wait-one .map-choice').click();await expect(page.locator('#wait-one')).toHaveAttribute('aria-current','step');
+ await page.locator('#map-jump').check();await page.locator('#wait-two h2 a').click();await expect(page.locator('#wait-two')).toHaveAttribute('aria-current','step');
+ expect(await page.evaluate(()=>window.started.at(-1))).toMatch(/microwave-wait.mp3$/);await page.locator('#map-skip').click();
+ await expect(page.locator('#microwave-right')).toHaveAttribute('aria-current','step');
  if(width!==320)await page.screenshot({path:`/downloads/voice-driver-tree-jump-${width}.png`});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.locator('#map-stop').click();await expect(page.locator('#map-jump')).not.toBeChecked();await expect(page.locator('#map-playing-status')).toContainText('Stopped');
@@ -87,7 +87,7 @@ for (const mode of ['buttons','voice']) test(`Outside Line Skip Line seeks durin
  await expect(page.locator('#hint')).toContainText('Can you hear us?');
  if(mode==='buttons'){
   expect(await page.evaluate(()=>window.mics)).toBe(0);
-  await page.locator('#no').click();await expect(page.locator('#caption')).toContainText('Yes or no.');
+  await page.locator('#no').click();await expect(page.locator('#caption')).not.toContainText('Yes or no.');
   await skip.click();await expect(page.locator('#state')).toHaveText('Try the other setting');
   expect(await page.evaluate(()=>window.seeks.at(-1))).toBe(1.010);
  }
