@@ -1,12 +1,13 @@
 export const COMMANDS = ['yes', 'no', 'left', 'right'];
-export function parseCommand(text) {
+export function parseCommand(text, allowed = COMMANDS) {
   const word = String(text).toLowerCase().trim().replace(/[.!?,]+$/u, '');
-  return COMMANDS.includes(word) ? word : null;
+  const command = word === '1' ? 'one' : word === '5' ? 'five' : word;
+  return allowed.includes(command) ? command : null;
 }
-export function classify(labels, scores, threshold = .8) {
+export function classify(labels, scores, threshold = .8, allowed = COMMANDS) {
   if (!labels.length || labels.length !== scores.length || scores.some(x => !Number.isFinite(x))) return { word: null, top: 'invalid', score: 0 };
   const index = scores.indexOf(Math.max(...scores));
-  return { word: scores[index] >= threshold && COMMANDS.includes(labels[index]) ? labels[index] : null, top: labels[index], score: scores[index] };
+  return { word: scores[index] >= threshold && allowed.includes(labels[index]) ? labels[index] : null, top: labels[index], score: scores[index] };
 }
 export function transition(node, answer) {
   if (!['yes', 'no'].includes(answer)) return null;
