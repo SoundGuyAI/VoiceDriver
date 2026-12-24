@@ -1,0 +1,68 @@
+VOICEDRIVER / OUTSIDE LINE
+Opening draft: Can you hear us?
+
+A short scene before the existing opening. Nico and Mira are figuring out the app together. The player overhears them before either of them speaks directly to the player. This is a writing draft only.
+
+SAMPLE DIALOGUE
+
+[A kettle clicks off. Nico and Mira are talking to each other, near the phone.]
+
+MIRA: Is it on?
+NICO: Yeah. I just turned it on.
+MIRA: OK. What's it supposed to do now?
+NICO: Hang on. The instructions say, “Once it's on, wait for the other end to connect.”
+MIRA: It's doing a little spin.
+NICO: Yeah, I see the spin.
+MIRA: Oh. It says “Connected.”
+NICO: So whoever's on the other side can hear us?
+MIRA: I think so. Wow.
+
+[A beat. Neither of them says anything.]
+
+NICO: Ask them something.
+MIRA: What do I say?
+NICO: I don't know. Ask if they can hear us.
+
+[Mira leans toward the phone. This is the first line addressed to the player.]
+
+MIRA: Hello? Can you hear us? Yes or no.
+
+IF THE PLAYER SAYS YES / SAMPLE DIALOGUE
+
+NICO: They heard us!
+MIRA: Wait. It says “Weak connection.”
+NICO: But it said connected.
+MIRA: It is. It just might not get a whole sentence. One word at a time for now, OK?
+
+[Continue into the existing opening. The handoff is still a draft. On a later writing pass, check that the first hearing question isn't asked twice in a row.]
+
+IF THE PLAYER SAYS NO / TROUBLESHOOTING NOTES
+
+Stay on the call and pick up from the last answer. Each new no can get a different small attempt, followed by a fresh hearing check. Don't replay the startup, the instructions, or the first reaction to seeing Connected. These are story beats, not instructions for the player to touch anything.
+
+1. Wrong setting. Mira opens the audio settings; Nico points out she's changed their volume instead. She tries the other setting and asks, “Can you hear us now?”
+2. Wrong mic. Nico realizes the app picked up the mic across the kitchen. He switches it and asks, “How about now? Can you hear us?”
+3. One speaker. They stop talking over each other. Mira has Nico back off; she takes the next check alone: “Just me this time. Can you hear me?”
+
+A yes after any attempt joins the same weak-connection beat. Being connected means they reached someone; it doesn't mean the app can make out full sentences. What happens if none of the attempts works is left open.
+
+STORY DIRECTION / OPEN QUESTIONS
+
+The kitchen can feel ordinary; what the call puts at stake shouldn't. The larger story needs a reason for the player to care that goes beyond the neighbor dispute. Don't settle what is at risk yet.
+
+- In this future, maybe almost no humans live untouched by AI. What that means for Nico and Mira is still open.
+- Maybe they're the first to find a meaningful use for the app, beyond treating it as a novelty. What they can ask or do with it is still open.
+- They may not know they've reached someone in the past. They might assume at first that the player is another AI, then discover they're speaking to a human. Whether or when they learn the player's time period, and what tips them off, are separate open choices.
+
+These possibilities don't have to happen together. Leave the stakes and the reveal out of the sample opening until we know what we want them to be.
+
+PLAYER IDENTITY / POSSIBLE CLUES
+
+The player should start to wonder whether they themselves are human or AI. One way to raise that doubt is to let them overhear how Nico and Mira talk about the connection, without confirming who's right.
+
+- They ask the player the sort of questions they'd normally put to an AI.
+- One complains that this new intelligence isn't as good as the other one.
+- Someone guesses it's the only model they have working right now.
+- They wonder why the advertising made it sound like such a big deal.
+
+These are optional clues, not facts about the world or an answer to the player's identity. The characters thinking they've reached a person can be part of the story without ending the player's doubt.
