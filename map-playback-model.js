@@ -1,11 +1,11 @@
-import {episode,initialState,nextState,outsideAudioPath} from './outside-line.js';
+import {episode,initialState,nextState,outsideBeat,outsideChoices,outsidePlaytestEnd} from './outside-line.js';
 import {dungeonAnswer,dungeonAudioPath,dungeonClip,dungeonView,startDungeon} from './dungeon.js';
 export const startMap=kind=>kind==='dungeon'?{id:'ancestry',story:startDungeon()}:{id:'hear',story:{...initialState}};
 export function mapOptions(kind,{id,story}){
  if(kind==='outside'){
-  const scene=episode[story.scene], choices=scene.question?['yes','no']:scene.action?['continue']:[];
+  const scene=outsideBeat(story), choices=scene.question?outsideChoices(story):scene.action?['continue']:[];
   return choices.map(word=>{
-  const next=nextState(story,word);return {word,label:{continue:'Continue',yes:'Yes',no:'No'}[word],next:{id:next.scene==='paused'?`pause-${story.scene}`:next.scene,story:next}};
+  const next=nextState(story,word);return {word,label:{continue:'Continue',yes:'Yes',no:'No',one:'1',two:'2',three:'3'}[word],next:{id:next.scene==='paused'?`pause-${story.scene}`:next.scene==='microwave-wait'?`wait-${next.minutes}`:next.scene,story:next}};
   });
  }
  if(id==='skip-inspect'||id===story.path&&story.scene==='lantern')return [{word:'continue',label:'Continue',next:{id:story.scene,story}}];
@@ -16,7 +16,7 @@ export function mapOptions(kind,{id,story}){
 }
 export function mapScene(kind,{id,story}){
  if(kind==='outside'){
-  const s=episode[story.scene];return {title:s.title,caption:[s.cue,...s.lines.map(([who,line])=>`${who}: ${line}`)].filter(Boolean).join('\n'),question:s.question,notice:story.notice,clip:outsideAudioPath(story.scene),autoContinue:story.scene==='connected',endStatus:story.scene==='opening-limit'?story.notice:undefined};
+  const s=outsideBeat(story);return {title:story.scene==='retry-loop'?episode[story.scene].title:s.title,caption:[s.cue,...s.lines.map(([who,line])=>`${who}: ${line}`)].filter(Boolean).join('\n'),question:s.question,notice:story.notice,clip:s.clip,autoContinue:story.scene==='connected'||story.scene==='microwave-wait',endStatus:s.playtestEnd?outsidePlaytestEnd:undefined};
  }
  const markers={'skip-inspect':['Keep moving','Continue without an object or clue.'],'sluice-cleared':['Sluice drains','The water runs out.'],'dry-steps':['Dry steps','Take the dry way down.'],'door-opened':['Door opens','The chain falls slack.']};
  if(markers[id]){const [title,caption]=markers[id];return {title,caption,clip:null};}

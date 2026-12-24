@@ -21,13 +21,13 @@ export const opening = {
     lines: [
       ['Mira', 'Let me turn this up.'],
       ['Nico', "That's our volume, not theirs. Try the switch under it."],
-      ['Mira', 'There. Can you hear us now? Yes or no.'],
+      ['Mira', 'There. Can you hear us now?'],
     ],
     question: 'Can you hear us now?',
   },
   'retry-mic': {
     title: 'The wrong microphone', act: '01 · Second retry',
-    lines: [['Nico', "Oh, it's using the mic across the kitchen. I'll switch it to this one. How about now? Can you hear us? Yes or no."]],
+    lines: [['Nico', "Oh, it's using the mic across the kitchen. I'll switch it to this one. How about now? Can you hear us?"]],
     question: 'How about now? Can you hear us?',
   },
   'retry-one': {
@@ -43,17 +43,40 @@ export const opening = {
     ],
     action: 'Continue to the word check',
   },
-  'opening-limit': {title: 'End of this playtest path', act: '01 · Playtest checkpoint', lines: []},
 };
-export const hearingScenes = Object.freeze(['hear', 'retry-setting', 'retry-mic', 'retry-one']);
-export const openingRecordings = Object.freeze([...hearingScenes, 'connected']);
-export const openingLimitMessage = 'End of this playtest path. No story outcome was chosen.';
+export const hearingRetries = Object.freeze({
+  'retry-closer': {
+    title: 'Move closer',
+    lines: [['Mira', 'Let me get a little closer. Can you hear us now? Yes or no.']],
+    question: 'Can you hear us now?',
+  },
+  'retry-side': {
+    title: 'Try the other side',
+    lines: [['Nico', "Hold still. I'll try this side. Can you hear me now? Yes or no."]],
+    question: 'Can you hear me now?',
+  },
+  'retry-keep-trying': {
+    title: 'Keep trying',
+    lines: [
+      ['Nico', "I don't know what's wrong. I give up."],
+      ['Mira', "No, don't give up. Let's keep trying. Can you hear us? Yes or no."],
+    ],
+    question: 'Can you hear us?',
+  },
+});
+export const hearingScenes = Object.freeze(['hear', 'retry-setting', 'retry-mic', 'retry-one', 'retry-loop']);
+export const openingRecordings = Object.freeze([...hearingScenes.slice(0, -1), ...Object.keys(hearingRetries), 'connected']);
+const rotatingRetries = ['retry-closer', 'retry-side', 'retry-one'];
+export function hearingRetry(step) {
+  return step === 10 ? 'retry-keep-trying' : rotatingRetries[(step - (step > 10 ? 11 : 4)) % rotatingRetries.length];
+}
 
 // Start offsets for each line after the first in continuous recordings.
 // Taken from the rendered line joins (and the verified speaker break in door.mp3).
 export const outsideLineStarts = Object.freeze({
   hear: [3.874, 9.675, 16.129, 19.207, 22.163, 23.071, 24.679, 25.946],
   'retry-setting': [1.010, 4.052],
+  'retry-keep-trying': [4.128],
   connected: [2.856],
   door: [11.45],
 });

@@ -1,7 +1,7 @@
 export const COMMANDS = ['yes', 'no', 'left', 'right'];
 export function parseCommand(text, allowed = COMMANDS) {
   const word = String(text).toLowerCase().trim().replace(/[.!?,]+$/u, '');
-  const command = word === '1' ? 'one' : word === '5' ? 'five' : word;
+  const command = ({'1':'one','2':'two','3':'three','5':'five'})[word] ?? word;
   return allowed.includes(command) ? command : null;
 }
 export function classify(labels, scores, threshold = .8, allowed = COMMANDS) {

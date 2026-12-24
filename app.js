@@ -1,7 +1,6 @@
 import story from './story.json';
 import fullStory from './cypher-full.json';
-import { episode, initialState, nextState, outsideAudioPath, openingLimitMessage, resultFor } from './outside-line.js';
-import { outsideLineStarts } from './outside-opening.js';
+import { initialState, nextState, outsideBeat, outsideChoices, outsidePlaytestEnd, resultFor } from './outside-line.js';
 import { transition } from './logic.js';
 import { dungeonAudioPath } from './dungeon.js';
 import { mountDungeon } from './dungeon-ui.js';
@@ -35,6 +34,10 @@ const privacy={local:'Local inference on this device. Initial model download nee
 function log(text){const li=document.createElement('li');li.textContent=`${new Date().toLocaleTimeString()} · ${text}`;$('log').prepend(li);while($('log').children.length>30)$('log').lastChild.remove();}
 function controls(){
  for(const id of ['dungeon-voice','dungeon-hybrid','dungeon-play','dungeon-reset','engine','voice','prepare','test','start','hybrid','lab','storyChoice'])$(id).disabled=active||preparing;
+ const numberChoices=active&&outsideSession&&outsideChoices(outsideState).includes('one');
+ $('outside-numbers').hidden=!numberChoices;
+ for(const id of ['yes','no'])$(id).hidden=numberChoices;
+ for(const word of ['one','two','three'])$(`outside-${word}`).disabled=!listening;
  const manual=selectedReceiver()==='manual',ready=micReady(),voiceStory=!isFull()&&!manual;
  const startLabel=isFull()?'Play Wall Tones story':isOutside()?'Start Outside Line with voice':'Start hands-free drama';
  const nextStep=ready?null:preparing?'Preparing receiver…':prepareLabel;
@@ -128,32 +131,39 @@ function outsideCaption(beat){
 }
 function playOutside(current,initial=false){
   if(!active||current!==token)return Promise.resolve(false);
-  const beat=episode[outsideState.scene];
-  listening=false;receiver.closeWindow();clearTimeout(timer);controls();status(beat.title);
-  $('hint').textContent=outsideState.notice||'Listen first. The receiver won’t take an answer during dialogue.';
+  const beat=outsideBeat(outsideState);
+  listening=false;receiver.setAllowed([]);receiver.closeWindow();clearTimeout(timer);controls();status(beat.title);
+  $('hint').textContent=outsideState.scene==='microwave-wait'?`They set ${outsideState.minutes} ${outsideState.minutes==='one'?'minute':'minutes'}.`:outsideState.notice||'Listen first. The receiver won’t take an answer during dialogue.';
   const caption=outsideCaption(beat);
-  const clip=outsideAudioPath(outsideState.scene);
+  const clip=beat.clip;
   $('caption').scrollTop=0;
   if(!clip){$('caption').textContent=caption;return Promise.resolve(true);}
   if(!initial)timer=setTimeout(()=>{if(current===token)fail('Outside Line audio stalled. Start again while parked.');},35000);
-  return recording(clip,caption,current,'Outside Line',outsideLineStarts[outsideState.scene]).then(played=>{if(!initial&&current===token)clearTimeout(timer);return played;});
+  return recording(clip,caption,current,'Outside Line',beat.lineStarts).then(played=>{if(!initial&&current===token)clearTimeout(timer);return played;});
 }
 async function afterOutside(current){
   if(!active||current!==token)return;
-  if(episode[outsideState.scene].action){
+  const beat=outsideBeat(outsideState);
+  if(beat.action){
     if(!await gap(550)||!active||current!==token)return;
     outsideState=nextState(outsideState,'continue');
     if(await playOutside(current))await afterOutside(current);
     return;
   }
-  if(episode[outsideState.scene].question){arm(current);return;}
+  if(beat.question){arm(current);return;}
+  if(beat.playtestEnd){await stop(outsidePlaytestEnd);return;}
   const result=outsideState.scene==='ballot'?resultFor(outsideState.outcome):null;
   if(result){$('outsideOutcome').textContent=result;$('outsideOutcome').hidden=false;}
-  await stop(outsideState.scene==='opening-limit'?openingLimitMessage:outsideState.scene==='paused'?'Call paused. No story decision was made.':outsideState.scene==='leave'?'Call ended.':'Outside Line: episode complete');
+  await stop(outsideState.scene==='paused'?'Call paused. No story decision was made.':outsideState.scene==='leave'?'Call ended.':'Outside Line: episode complete');
 }
 function arm(current){
   if(!active||current!==token)return;
-  gate=performance.now()+(outsideSession&&lab?0:500);listening=true;controls();status(outsideSession?(lab?'Choose Yes or No':'Outside Line: listening for yes or no'):(lab?'Lab choice ready':'Listening for yes or no'));$('hint').textContent=outsideSession?`${episode[outsideState.scene].question} ${lab?'Tap Yes or No. The microphone is off.':hybrid?'Say or tap yes or no. Silence does not choose.':'Say yes or no. Silence does not choose.'}`:(lab?'Use the Lab buttons. The microphone is off.':hybrid?'Say or tap yes or no. Silence does not choose.':'Say yes or no after the question. No answer is selected for silence.');
+  const words=outsideSession?outsideChoices(outsideState):['yes','no'];
+  const spoken=words.length===3?`${words[0]}, ${words[1]}, or ${words[2]}`:words.join(' or ');
+  if(outsideSession)receiver.setAllowed(words);
+  gate=performance.now()+(outsideSession&&lab?0:500);listening=true;controls();
+  status(outsideSession?(lab?(words.length===3?'Choose a number':'Choose Yes or No'):`Outside Line: listening for ${spoken}`):(lab?'Lab choice ready':'Listening for yes or no'));
+  $('hint').textContent=outsideSession?`${outsideBeat(outsideState).question} ${lab?`Tap ${spoken}. The microphone is off.`:hybrid?`Say or tap ${spoken}. Silence does not choose.`:`Say ${spoken} after the question. Silence does not choose.`}`:(lab?'Use the Lab buttons. The microphone is off.':'Say yes or no after the question. No answer is selected for silence.');
   if(!lab){receiver.listenWindow();timer=setTimeout(()=>fail('No answer received in 12 seconds. Paused without choosing a branch.'),12000);}
 }
 async function prompt(current){if(await play(node,current)){if(node==='end')await stop('Transmission complete');else arm(current);}}
@@ -168,7 +178,7 @@ async function answer(word,source='tap'){
     return;
   }
   if(outsideSession){
-    const next=nextState(outsideState,word);if(next===outsideState){log(`Ignored ${word}: Outside Line accepts yes/no only.`);return;}
+    const next=nextState(outsideState,word);if(next===outsideState){log(`Ignored ${word}: not a choice for this scene.`);return;}
     heard();listening=false;receiver.closeWindow();clearTimeout(timer);const current=token;outsideState=next;
     try{if(await playOutside(current))await afterOutside(current);}catch(error){if(current===token)fail(error.message);}
     return;
@@ -226,6 +236,7 @@ async function begin(mode){
   lab=mode==='lab'; hybrid=mode==='hybrid';feedback.clear();const workbench=mode==='test';
   outsideSession=!workbench&&isOutside();outsideState=initialState;$('outsideOutcome').hidden=true;
   if(!lab&&$('engine').value==='manual'){status('Buttons only is not a hands-free receiver. Choose the Lab.');return;}
+  receiver.setAllowed();
   active=true;node='intro';++token;const current=token;controls();status('Starting...');
   try{
     if(workbench){
@@ -259,7 +270,8 @@ async function begin(mode){
     clearTimeout(timer);if(outsideSession)await afterOutside(current);else arm(current);
   }catch(error){if(current===token)fail(error.message);}
 }
-$('start').onclick=foregroundAction(()=>isFull()||micReady()?begin('story'):prepare());$('hybrid').onclick=foregroundAction(()=>begin('hybrid'));$('skip-line').onclick=foregroundAction(()=>{if(active&&!$('skip-line').hidden)skipPlayback?.();});$('lab').onclick=foregroundAction(()=>begin('lab'));$('test').onclick=foregroundAction(()=>begin('test'));$('stop').onclick=()=>void stop();$('prepare').onclick=foregroundAction(prepare);$('yes').onclick=foregroundAction(()=>answer('yes'));$('no').onclick=foregroundAction(()=>answer('no'));$('engine').onchange=()=>{receiver.invalidate();launchError();capability();if(!active)status('Parked setup');controls();};
+$('start').onclick=foregroundAction(()=>isFull()||micReady()?begin('story'):prepare());$('hybrid').onclick=foregroundAction(()=>begin('hybrid'));$('skip-line').onclick=foregroundAction(()=>{if(active&&!$('skip-line').hidden)skipPlayback?.();});$('lab').onclick=foregroundAction(()=>begin('lab'));$('test').onclick=foregroundAction(()=>begin('test'));$('stop').onclick=()=>void stop();$('prepare').onclick=foregroundAction(prepare);$('yes').onclick=foregroundAction(()=>answer('yes'));$('no').onclick=foregroundAction(()=>answer('no'));for(const word of ['one','two','three'])$(`outside-${word}`).onclick=foregroundAction(()=>answer(word));
+$('engine').onchange=()=>{receiver.invalidate();launchError();capability();if(!active)status('Parked setup');controls();};
 const dungeon=mountDungeon($('dungeon-panel'));
 $('dungeon-voice').onclick=foregroundAction(()=>micReady()?beginDungeon('voice'):prepare());$('dungeon-hybrid').onclick=foregroundAction(()=>beginDungeon('hybrid'));$('dungeon-play').onclick=foregroundAction(()=>beginDungeon('buttons'));$('dungeon-stop').onclick=()=>void stop('Narration stopped. Your last choice is still saved.');
 $('storyChoice').onchange=()=>{const full=isFull();$('dungeon-panel').hidden=!isDungeon();dungeon.suspend();status('Parked setup');if(isDungeon()){$('introCopy').textContent='An original dungeon story told in second person.';$('storyBadge').textContent='THE LANTERN BELOW';$('state').textContent='Parked playtest';$('outsideOutcome').hidden=true;controls();return;}$('outsideOutcome').hidden=true;if(isOutside()){$('introCopy').textContent='Two friends in a kitchen test a line. You’re on the other end.';$('storyBadge').textContent='OUTSIDE LINE / EPISODE 1';$('caption').textContent='A voice in the kitchen';$('storySummary').textContent='An original story, separate from Cypher. Fixed cast: Nico and Mira. Play with voice, buttons, or both while parked.';$('hint').textContent='Start while parked. Your first answer checks the connection.';controls();return;}$('introCopy').textContent=full?'Follow Cypher from first contact through the Wall Tones story.':'Listen to Cypher. Answer yes or no. Follow the signal.';$('storyBadge').textContent=full?'CYPHER / WALL TONES STORY':'CYPHER / LAB EXCERPT';$('caption').textContent=full?'Cypher: Wall Tones story':'A hidden channel. Two answers.';$('storySummary').textContent=full?'Listen in story order. No microphone or scores. Includes descriptions of violence and grief.':'Answer yes or no to continue the Lab excerpt.';$('hint').textContent=full?'Start while parked.':'Start once while parked. Listening opens automatically after each question.';controls();};
