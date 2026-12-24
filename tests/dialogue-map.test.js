@@ -1,17 +1,19 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { outsideRows,dungeonRows,collectDungeonMap,validateTree } from '../story-tree-data.js';
-test('outside connected tree represents both retries, the refusal, and the shared ballot',()=>{
-  const t=validateTree(outsideRows);assert.equal(t.size,14);
-  for(const [from,to] of [['hear','retry-setting'],['retry-setting','retry-mic'],['retry-mic','retry-one'],['retry-one','opening-limit']]){
+test('outside connected tree represents the retry loop and three microwave payoffs',()=>{
+  const t=validateTree(outsideRows);assert.equal(t.size,13);
+  for(const [from,to] of [['hear','retry-setting'],['retry-setting','retry-mic'],['retry-mic','retry-one'],['retry-one','retry-loop']]){
    assert.deepEqual(t.get(from).node.edges.map(e=>e.to),['connected',to]);
   }
-  assert.deepEqual(t.get('connected').node.edges.map(e=>e.to),['name']);
-  assert.equal(t.get('opening-limit').node.edges.length,0);
-  assert.deepEqual(t.get('name').node.edges.map(e=>e.to),['help','pause-name']);assert.match(t.get('name').node.note,/Yes once/);
-  assert.deepEqual(t.get('help').node.edges.map(e=>e.to),['door','leave']);
-  assert.deepEqual(t.get('door').node.edges.map(e=>e.to),['open','closed']);
-  for(const id of ['open','closed'])assert.equal(t.get(id).node.edges.at(0).to,'ballot');
+  assert.deepEqual(t.get('connected').node.edges.map(e=>e.to),['microwave']);
+  assert.deepEqual(t.get('retry-loop').node.edges.map(e=>e.to),['connected']);
+  assert.match(t.get('retry-loop').node.note,/No stays on this card/);
+  assert.deepEqual(t.get('microwave').node.edges.map(e=>e.to),['wait-one','wait-two','wait-three']);
+  for(const [word,result] of [['one','cold'],['two','right'],['three','hot']]){
+   assert.deepEqual(t.get(`wait-${word}`).node.edges.map(e=>e.to),[`microwave-${result}`]);
+   assert.equal(t.get(`microwave-${result}`).node.edges.length,0);
+  }
 });
 test('dungeon connected tree covers all live state variants, commanded forks and endings',()=>{
  const tree=validateTree(dungeonRows);const engine=collectDungeonMap();assert.equal(engine.states,131);

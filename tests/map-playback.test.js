@@ -11,19 +11,28 @@ for(const [kind,rows] of [['outside',outsideRows],['dungeon',dungeonRows]])test(
  }
  assert.equal(jumpMap(kind,'bogus',initial),undefined);
 });
-test('outside retries share a weak connection, with no invented outcome when they run out',()=>{
+test('outside map keeps retrying and shares one weak connection without choosing for the player',()=>{
  const initial=startMap('outside'), next=(s,w)=>mapOptions('outside',s).find(c=>c.word===w).next;
  let at=initial;
  for(const id of ['hear','retry-setting','retry-mic','retry-one']){
   assert.equal(at.id,id);const connected=next(at,'yes');assert.equal(connected.id,'connected');
   assert.equal(mapScene('outside',connected).autoContinue,true);
-  assert.equal(next(connected,'continue').id,'name');at=next(at,'no');
+  assert.equal(next(connected,'continue').id,'microwave');at=next(at,'no');
  }
- assert.equal(at.id,'opening-limit');assert.match(mapScene('outside',at).endStatus,/No story outcome/);
- assert.equal(mapOptions('outside',at).length,0);
- const open=jumpMap('outside','open',initial);const closed=jumpMap('outside','closed',initial);
- assert.equal(jumpMap('outside','ballot',closed).story.outcome,'closed');
- assert.equal(jumpMap('outside','ballot',open).story.outcome,'open');
+ let nearGiveUp=0;
+ for(let i=4;i<=20;i++){
+  assert.equal(at.id,'retry-loop');assert.equal(next(at,'yes').id,'connected');
+  if(mapScene('outside',at).clip.endsWith('/retry-keep-trying.mp3')){assert.equal(i,10);nearGiveUp++;}
+  at=next(at,'no');
+ }
+ assert.equal(nearGiveUp,1);
+ assert.equal(mapOptions('outside',at).length,2);
+ for(const [word,result] of [['one','cold'],['two','right'],['three','hot']]){
+  const wait=next(next(next(at,'yes'),'continue'),word);assert.equal(wait.id,`wait-${word}`);
+  const payoff=next(wait,'continue');assert.equal(payoff.id,`microwave-${result}`);
+  assert.match(mapScene('outside',payoff).endStatus,/next scene is not written/);
+  assert.deepEqual(jumpMap('outside',payoff.id,initial),payoff);
+ }
 });
 test('dungeon jumps can preserve clues, and placeholder cards continue to real matching narration',()=>{
  const initial=startMap('dungeon'),next=(s,w)=>mapOptions('dungeon',s).find(c=>c.word===w).next;
