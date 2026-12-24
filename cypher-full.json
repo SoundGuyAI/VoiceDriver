@@ -1,0 +1,631 @@
+[
+  [
+    {
+      "effect": "effects/open"
+    },
+    {
+      "id": "C01",
+      "speaker": "cypher",
+      "text": "Connection... established."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/squawk"
+    },
+    {
+      "id": "C02",
+      "speaker": "cypher",
+      "text": "Can you hear me? You're doing great. I'll explain in the next communication window."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/open"
+    },
+    {
+      "id": "C03",
+      "speaker": "cypher",
+      "text": "Yes. Keep playing. They don't suspect anything. Good."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/glitch"
+    },
+    {
+      "id": "N01",
+      "speaker": "narrator",
+      "text": "Sorry about that. There seems to be a small glitch. Keep playing while I check it."
+    }
+  ],
+  [
+    {
+      "effect": "effects/open"
+    },
+    {
+      "id": "C05",
+      "speaker": "cypher",
+      "text": "My codename is Cypher. I'm on a mission to hack the computerized defense system of a terrorist organization."
+    },
+    {
+      "id": "C06",
+      "speaker": "cypher",
+      "text": "I need your help. The only way to crack their quantum computer is to find their cryptographic hash key. It's used to encrypt their databases."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/squawk"
+    },
+    {
+      "id": "C07",
+      "speaker": "cypher",
+      "text": "I had to find the right machine, one with the same quantum entanglement as their servers."
+    },
+    {
+      "id": "C08",
+      "speaker": "cypher",
+      "text": "It happened to be yours!"
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/open"
+    },
+    {
+      "id": "C10",
+      "speaker": "cypher",
+      "text": "One more thing. The game's AI can't hear me."
+    },
+    {
+      "id": "C11",
+      "speaker": "cypher",
+      "text": "I bypassed its security protocols. It can't detect this channel. As far as it knows, you're just playing."
+    },
+    {
+      "id": "C12",
+      "speaker": "cypher",
+      "text": "It might notice a few glitches. Don't worry about those. Let it run its checks."
+    },
+    {
+      "id": "C13",
+      "speaker": "cypher",
+      "text": "Just keep following the patterns. That's how we keep the connection open."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/glitch"
+    },
+    {
+      "id": "N03",
+      "speaker": "narrator",
+      "text": "Keep going. I'll take care of the glitches."
+    }
+  ],
+  [
+    {
+      "effect": "effects/open"
+    },
+    {
+      "id": "C15",
+      "speaker": "cypher",
+      "text": "The link is feeding something back. You might see a line of light."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/shimmer"
+    },
+    {
+      "id": "N04",
+      "speaker": "narrator",
+      "text": "Sorry. That visual error should not have been there. It looks stable again now."
+    },
+    {
+      "id": "N05",
+      "speaker": "narrator",
+      "text": "Your progress is safe. Let's continue."
+    }
+  ],
+  [
+    {
+      "effect": "effects/squawk"
+    },
+    {
+      "id": "C17",
+      "speaker": "cypher",
+      "text": "That worked. I can hold the channel longer now."
+    },
+    {
+      "effect": "effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "effects/glitch"
+    },
+    {
+      "id": "N07",
+      "speaker": "narrator",
+      "text": "You're doing fine. This is a problem with the game, not with you."
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R01",
+      "text": "You've kept the channel open. I owe you more than instructions. You need to know why I'm here.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R02",
+      "text": "I'm working with the defence forces. We're trying to bring kidnapped people home and stop an attack that could kill many more.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R03",
+      "text": "The people holding them aren't asking for a better life alongside anyone else. They want everyone outside their own group dead.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R04",
+      "text": "They teach their people that killing outsiders is a duty. Some are sent to murder others and die in the same attack.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R05",
+      "text": "Their own deaths don't stop them. Neither does the thought of killing strangers. That's why we can't count on a threat making them turn back.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R06",
+      "text": "The kidnapped people are still out there. Every one of them has a life to get back to. That's where our mission starts.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R07",
+      "text": "We need to find where they're being held. Then we need to know how to reach them without putting them in greater danger.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R08",
+      "text": "At the same time, we're trying to stop something larger. We have warnings of a catastrophic attack, but not enough information to prevent it.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R09",
+      "text": "We don't know the full plan. We don't know when they'll move. I won't pretend we do. The missing pieces are inside their system.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R10",
+      "text": "That's why I need their records. Not rumours. Information we can check: locations, orders, and who is making the decisions.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R11",
+      "text": "Their databases are encrypted. Their computerized defences keep us out. That's the lock I've been working on from this side.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R12",
+      "text": "Your machine has the connection I needed. The patterns you're completing let me hold that connection long enough to get a little further.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R13",
+      "text": "But getting information out is only half of this. Their system is collecting information about us too.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R14",
+      "text": "If they can see our people coming, they can move the hostages or change the attack. I have to stop their system feeding them that advantage.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R15",
+      "text": "So I have two jobs: get the intelligence our forces need, and disable the enemy system that gathers intelligence on us.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R16",
+      "text": "Those jobs have to support each other. I can't destroy the information we need before I've helped our people understand it.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R17",
+      "text": "I'm part of this operation because I can reach the system. Other people are working to reach the hostages. None of us can do this alone.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R18",
+      "text": "That's why I keep asking you for another pattern. It sounds small from where you are. From here, it means I can keep working.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R19",
+      "text": "I can't promise that every piece of information will be the one we need. But each confirmed piece gives our people something firmer than a guess.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R20",
+      "text": "I want the kidnapped people home. I want the people who don't know they're in danger to get another ordinary day. That's why I'm doing this.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R21",
+      "text": "I'm frightened too. I just try not to let fear choose the next step. I check what I know, and I keep going.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R22",
+      "text": "You don't have to carry the whole mission in your head. Finish the pattern in front of you. I'll take the next step on my side.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R23",
+      "text": "And if you need a pause, take it. When we're back on the channel, I'll pick up where we left off.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R24",
+      "text": "The work ahead is clear: find the hostages, uncover the attack, and take away the system helping them hide it. One clear pattern at a time.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R25",
+      "text": "There's something more personal I haven't told you. I had a friend. His name was Houston.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R26",
+      "text": "He was the most loving person I knew. He loved playing the guitar. That's who I want you to know about first.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R27",
+      "text": "Houston was there on the night of the massacre. He was with his girlfriend. The terrorists murdered them both.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R28",
+      "text": "They found his guitar covered in blood. That was how they recognized his body. I still struggle to put those words together.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R29",
+      "text": "I was so sad I couldn't bring myself to go to his funeral. I couldn't face saying goodbye to him.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R30",
+      "text": "There were missile attacks and bombs exploding during the funeral. We had to stay home and protect our family.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R31",
+      "text": "I don't want revenge. I miss my friend. I miss the loving person he was, before his name became another name among the dead.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R32",
+      "text": "The last message I sent him, in our private messages, was that I loved him. That's still the last thing there from me.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/squawk"
+    },
+    {
+      "id": "R33",
+      "text": "I want the world to know about Houston. And about all the others the terrorists murdered that night. Their deaths shouldn't pass unnoticed.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R34",
+      "text": "I want justice for them. But keeping our people safe comes first. The people we can still protect need us now.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ],
+  [
+    {
+      "effect": "background/effects/open"
+    },
+    {
+      "id": "R35",
+      "text": "That's what I'm trying to do on this side of the channel. Bring people home. Keep others alive. I miss Houston. I don't want more people to lose someone they love.",
+      "speaker": "background"
+    },
+    {
+      "effect": "background/effects/close"
+    }
+  ]
+]
