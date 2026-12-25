@@ -18,6 +18,7 @@ test('outside hybrid Skip Line opens the choice; accepted voice is colored durin
  await mock(page);await page.setViewportSize({width:390,height:844});await page.goto('/');await page.locator('#storyChoice').selectOption('outside');await prep(page,'');await page.locator('#hybrid').click();
  await expect(page.locator('#yes')).toBeDisabled();await word(page,'yes');await expect(page.locator('#voice-detected')).toBeHidden();
  const skip=page.locator('#skip-line');
+ await expect(page.locator('#caption')).toContainText('A startup chime');await finish(page);
  await skip.click();await expect(page.locator('#yes')).toBeDisabled();await expect(page.locator('#state')).toHaveText('A voice in the kitchen');
  expect(await page.evaluate(()=>window.seeks)).toEqual([3.874]);
  for(let i=0;i<8;i++)await skip.click();
@@ -46,7 +47,7 @@ for(const width of [320,390,1280])test(`tree hybrid branch taps, sticky playback
  await page.locator('#map-start-hybrid').click();await expect(page.locator('#map-receiver-state')).toContainText('Prepare the selected voice receiver');
  await prep(page,'map-');await page.locator('#map-start-hybrid').click();
  await expect(page.locator('#hear')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-jump')).not.toBeChecked();
- await expect(page.locator('.map-choice')).toHaveCount(0);await page.locator('#map-skip').click();
+ await expect(page.locator('.map-choice')).toHaveCount(0);await expect(page.locator('#map-caption')).toContainText('A startup chime');await finish(page);await page.locator('#map-skip').click();
  expect(await page.evaluate(()=>window.seeks.at(-1))).toBe(3.874);await expect(page.locator('.map-choice')).toHaveCount(0);await finish(page);
  await expect(page.locator('#connected .map-choice')).toHaveText('Yes');await expect(page.locator('#retry-setting .map-choice')).toHaveText('No');
  await word(page,'yes');await expect(page.locator('#connected')).toHaveAttribute('aria-current','step');await expect(page.locator('#map-heard')).toHaveText('Heard: yes');
@@ -77,13 +78,14 @@ for (const mode of ['buttons','voice']) test(`Outside Line Skip Line seeks durin
  await page.locator(mode==='voice'?'#start':'#lab').click();
  const skip=page.locator('#skip-line');
  await expect(skip).toBeVisible();await expect(skip).toBeEnabled();
+ await expect(page.locator('#caption')).toContainText('A startup chime');await finish(page);
  await expect(page.locator('#caption')).toContainText('Mira: Hello? Can you hear us?');
  await expect(page.locator('#caption')).not.toContainText('Yes or no.');
  await skip.click();await skip.click();
  expect(await page.evaluate(()=>window.seeks)).toEqual([3.874,9.675]);
  await expect(page.locator('#state')).toHaveText('A voice in the kitchen');
  await expect(page.locator('#fallback')).toBeHidden();
- expect(await page.evaluate(()=>window.started)).toHaveLength(1);
+ expect(await page.evaluate(()=>window.started)).toHaveLength(2);
  expect(await page.evaluate(()=>window.paused)).toHaveLength(0);
  await finish(page);await expect(skip).toBeHidden();
  await expect(page.locator('#hint')).toContainText('Can you hear us?');

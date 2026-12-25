@@ -14,7 +14,7 @@ for (const [word,result,line] of [['one','cold','Still cold'],['two','right','ac
  await expect(page.locator('#state')).toHaveText({cold:'Still cold',right:'Just right',hot:'Too hot'}[result]);await expect(page.locator('#caption')).toContainText(line);
  await expect(page.locator('#outsideOutcome')).toBeHidden();
  expect(await page.evaluate(()=>window.mic)).toBe(0);
- expect(await page.evaluate(()=>window.outsideAudio.map(s=>s.split('/').at(-1)))).toEqual(['opening-hear.mp3','connected.mp3','microwave.mp3','microwave-wait.mp3',`microwave-${result}.mp3`]);
+ expect(await page.evaluate(()=>window.outsideAudio.map(s=>s.split('/').at(-1)))).toEqual(['line-start.mp3','opening-hear.mp3','connected.mp3','microwave.mp3','microwave-wait.mp3',`microwave-${result}.mp3`]);
 });
 test('Outside Line voice responses only open after playback and silence picks nothing',async({page})=>{
  await page.addInitScript(()=>{
@@ -25,8 +25,8 @@ test('Outside Line voice responses only open after playback and silence picks no
  });
  await page.goto('/');await page.clock.install();await page.locator('#storyChoice').selectOption('outside');await page.locator('#engine').selectOption('browser');await page.locator('#prepare').click();
  await expect(page.locator('#state')).toContainText('Receiver ready');await page.locator('#start').click();await page.clock.runFor(850);
- expect(await page.evaluate(()=>window.events)).toEqual(['recording','listening']);
- await page.evaluate(()=>window.emit('go left'));await page.clock.runFor(100);expect(await page.evaluate(()=>window.events.length)).toBe(2);
+ expect(await page.evaluate(()=>window.events)).toEqual(['recording','recording','listening']);
+ await page.evaluate(()=>window.emit('go left'));await page.clock.runFor(100);expect(await page.evaluate(()=>window.events.length)).toBe(3);
  await page.evaluate(()=>window.emit('yes'));await page.clock.runFor(1600);
  await expect(page.locator('#hint')).toContainText('How many minutes?');
  await page.clock.runFor(12500);await expect(page.locator('#state')).toContainText('Paused without choosing a branch');
@@ -72,7 +72,7 @@ test('Outside Line buttons keep trying across fourteen No answers without assign
  }
  await page.locator('#yes').click();await expect(page.locator('#hint')).toContainText('How many minutes?');
  expect(await page.evaluate(()=>window.mic)).toBe(0);
- expect(await page.evaluate(()=>window.outsideAudio.map(s=>s.split('/').at(-1)))).toEqual(['opening-hear.mp3','retry-setting.mp3','retry-mic.mp3','retry-one.mp3',...expected.map(id=>`${id}.mp3`),'connected.mp3','microwave.mp3']);
+ expect(await page.evaluate(()=>window.outsideAudio.map(s=>s.split('/').at(-1)))).toEqual(['line-start.mp3','opening-hear.mp3','retry-setting.mp3','retry-mic.mp3','retry-one.mp3',...expected.map(id=>`${id}.mp3`),'connected.mp3','microwave.mp3']);
 });
 
 test('Outside Line production opening audio decodes and starts in the actual browser',async({page})=>{
@@ -99,19 +99,20 @@ test('Outside Line production opening audio decodes and starts in the actual bro
  });
  for(const {seconds,rms,peak} of decoded){expect(seconds).toBeGreaterThan(3);expect(seconds).toBeLessThan(34);expect(rms).toBeGreaterThan(.025);expect(peak).toBeLessThan(.96);}
  await page.locator('#lab').click();
- await expect.poll(()=>page.evaluate(()=>window.openingPlays.length)).toBe(1);
- expect(await page.evaluate(()=>window.openingPlays[0].paused)).toBe(false);
- expect(await page.evaluate(()=>window.openingPlays[0].src)).toMatch(/opening-hear\.mp3$/);
+ await expect.poll(()=>page.evaluate(()=>window.openingPlays.length)).toBeGreaterThanOrEqual(2);
+ const first=await page.evaluate(()=>window.openingPlays.slice(0,2));
+ expect(first[0].src).toMatch(/line-start\.mp3$/);expect(first[1].src).toMatch(/opening-hear\.mp3$/);
+ expect(first.every(x=>!x.paused)).toBe(true);
  await expect(page.locator('#fallback')).toBeHidden();
  await page.locator('.player').screenshot({path:'/downloads/voicedriver-opening-playing-390.png'});
  await page.locator('#no').click({timeout:12000});
- await expect.poll(()=>page.evaluate(()=>window.openingPlays.length)).toBe(2);
- expect(await page.evaluate(()=>window.openingPlays[1].src)).toMatch(/retry-setting\.mp3$/);
- await page.locator('#yes').click({timeout:10000});
  await expect.poll(()=>page.evaluate(()=>window.openingPlays.length)).toBe(3);
- expect(await page.evaluate(()=>window.openingPlays[2].src)).toMatch(/connected\.mp3$/);
- await expect.poll(()=>page.evaluate(()=>window.openingPlays.length),{timeout:11000}).toBe(4);
- expect(await page.evaluate(()=>window.openingPlays[3].src)).toMatch(/microwave\.mp3$/);
+ expect(await page.evaluate(()=>window.openingPlays[2].src)).toMatch(/retry-setting\.mp3$/);
+ await page.locator('#yes').click({timeout:10000});
+ await expect.poll(()=>page.evaluate(()=>window.openingPlays.length)).toBe(4);
+ expect(await page.evaluate(()=>window.openingPlays[3].src)).toMatch(/connected\.mp3$/);
+ await expect.poll(()=>page.evaluate(()=>window.openingPlays.length),{timeout:11000}).toBe(5);
+ expect(await page.evaluate(()=>window.openingPlays[4].src)).toMatch(/microwave\.mp3$/);
  expect(await page.evaluate(()=>window.openingMic)).toBe(0);
 });
 
@@ -124,8 +125,9 @@ test('all three beat-one scenes play, the code and seven digits are distinct, an
  await page.setViewportSize({width:390,height:844});await page.goto('/');await page.locator('#storyChoice').selectOption('outside');
  await page.locator('#lab').click();await page.locator('#yes').click();await page.locator('#outside-two').click();
  await expect(page.locator('#hint')).toContainText('Digit 1 of 7');
- const code=await page.evaluate(()=>window.beatClips.filter(x=>/^control-digit-\d\.mp3$/.test(x)));
- expect(code).toHaveLength(4);expect(code[0]).not.toBe('control-digit-0.mp3');
+ const code=await page.evaluate(()=>window.beatClips.filter(x=>/^control-digit-\d-v\d{2}\.mp3$/.test(x)));
+ expect(code).toHaveLength(4);expect(code[0]).toMatch(/^control-digit-[1-9]-v02\.mp3$/);expect(code[3]).toMatch(/-v04\.mp3$/);
+ expect(new Set(code.map(x=>x.match(/-v(\d{2})/)[1])).size).toBe(4);
  await expect(page.locator('#outside-numbers button:visible')).toHaveCount(10);
  await page.locator('.player').screenshot({path:'/downloads/VoiceDriver-control-room-digits-390.png'});
  for(const [i,digit] of ['zero','seven','seven','two','four','nine','zero'].entries()){
@@ -138,29 +140,32 @@ test('all three beat-one scenes play, the code and seven digits are distinct, an
  expect(await page.evaluate(()=>localStorage.getItem('voicedriver.outside-line.save.v1'))).toBeNull();
  const {clips,mics}=await page.evaluate(()=>({clips:window.beatClips,mics:window.beatMics}));
  expect(mics).toBe(0);expect(clips.filter(x=>x==='control-lottery.mp3')).toHaveLength(1);
- expect(clips.filter(x=>x==='line-reconnect.mp3')).toHaveLength(2);
+ expect(clips.filter(x=>x==='line-start.mp3')).toHaveLength(1);expect(clips.slice(0,2)).toEqual(['line-start.mp3','opening-hear.mp3']);
+ expect(clips.filter(x=>x==='line-switch.mp3')).toHaveLength(2);
  expect(clips).toEqual(expect.arrayContaining(['control-done.mp3','dorm-start.mp3']));
- expect(clips[clips.indexOf('control-arrive.mp3')-1]).toBe('line-reconnect.mp3');
- expect(clips[clips.indexOf('dorm-start.mp3')-1]).toBe('line-reconnect.mp3');
+ expect(clips[clips.indexOf('control-arrive.mp3')-1]).toBe('line-switch.mp3');
+ expect(clips[clips.indexOf('dorm-start.mp3')-1]).toBe('line-switch.mp3');
  expect(clips.slice(clips.indexOf('control-lottery.mp3')+1,clips.indexOf('control-done.mp3'))).toEqual([0,7,7,2,4,9,0].map(n=>`sam-digit-${n}.mp3`));
  expect(clips.slice(-6)).toEqual(['dorm-start.mp3','dorm-plant-yes.mp3','dorm-pizza.mp3','dorm-pizza-no.mp3','dorm-laundry.mp3','dorm-laundry-yes.mp3']);
 });
 
-test('every control-room and dorm recording decodes, including all ten spoken digits',async({page})=>{
+test('all control-room and dorm recordings decode, including 100 Grant reads and ten Sam echoes',async({page})=>{
  await page.goto('/');
  const names=await page.evaluate(async()=>{
   const {beatOne}=await import('/outside-beat-one.js');
-  return [...Object.keys(beatOne),'line-reconnect',...Array.from({length:10},(_,i)=>[`control-digit-${i}`,`sam-digit-${i}`]).flat()];
+  return [...Object.keys(beatOne),'line-start','line-switch',...Array.from({length:10},(_,i)=>[`sam-digit-${i}`,...Array.from({length:10},(_,v)=>`control-digit-${i}-v${String(v+1).padStart(2,'0')}`)]).flat()];
  });
- expect(names).toHaveLength(35);
+ expect(names).toHaveLength(126);
  const decoded=await page.evaluate(async clips=>{
   const ctx=new AudioContext();try{
-   return await Promise.all(clips.map(async id=>{
+   const all=[];
+   for(let start=0;start<clips.length;start+=10)all.push(...await Promise.all(clips.slice(start,start+10).map(async id=>{
     const r=await fetch(`./audio/outside-line/${id}.mp3`);if(!r.ok)throw Error(`${id}: ${r.status}`);
     const a=await ctx.decodeAudioData(await r.arrayBuffer());let sq=0,peak=0;const samples=a.getChannelData(0);
     for(const s of samples){sq+=s*s;peak=Math.max(peak,Math.abs(s));}
     return {id,duration:a.duration,rms:Math.sqrt(sq/samples.length),peak};
-   }));
+   })));
+   return all;
   }finally{await ctx.close();}
  },names);
  for(const {id,duration,rms,peak} of decoded){expect(duration,id).toBeGreaterThan(.18);expect(duration,id).toBeLessThan(30);expect(rms,id).toBeGreaterThan(.018);expect(peak,id).toBeLessThan(.99);}
