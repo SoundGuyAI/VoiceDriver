@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {episode,initialState,startOutside,nextState,resultFor,recordedScenes,outsideBeat} from '../outside-line.js';
+import {episode,initialState,startOutside,nextState,resultFor,recordedScenes,outsideBeat,outsideCheckpoint,readOutsideCheckpoint,outsideSaveKey} from '../outside-line.js';
 const run=(...commands)=>commands.reduce(nextState,initialState);
 const heard=['yes','continue'];
 const old=()=>({scene:'name',nameChecks:0,outcome:null});
@@ -63,8 +63,8 @@ test('control room code originates in the run, cleaner digits come only from the
  state=['continue','continue'].reduce(nextState,state);assert.equal(state.scene,'control-lottery');
  for(const invalid of [undefined,'yes','continue','123','left'])assert.equal(nextState(state,invalid),state);
  const words=['zero','zero','two','two','nine','four','zero'];
- for(let i=0;i<words.length;i++){assert.equal(outsideBeat(state).question,`Digit ${i+1} of 7.`);state=nextState(state,words[i]);}
- assert.equal(state.scene,'control-done');assert.deepEqual(state.lotteryDigits,[0,0,2,2,9,4,0]);assert.equal(state.code,'2704');
+ for(let i=0;i<words.length;i++){assert.equal(outsideBeat(state).question,`Digit ${i+1} of 7.`);state=nextState(state,words[i]);assert.equal(outsideBeat(state).leadIn?.clip, `./audio/outside-line/sam-digit-${[0,0,2,2,9,4,0][i]}.mp3`);}
+ assert.equal(state.scene,'control-done');assert.match(outsideBeat(state).lines[0][1],/seven numbers. Thank you/);assert.deepEqual(state.lotteryDigits,[0,0,2,2,9,4,0]);assert.equal(state.code,'2704');
  const other=startOutside('1092');assert.deepEqual(other.lotteryDigits,[]);assert.notEqual(other.code,state.code);
 });
 test('dorm gives three yes/no turns, then stops without later beats',()=>{
@@ -86,4 +86,23 @@ test('numbers above three retry the kitchen question without selecting a duratio
  assert.equal(tried.scene,'microwave-too-long');assert.equal(tried.minutes,undefined);
  assert.match(outsideBeat(tried).lines[0][1],/too long/);
  assert.equal(nextState(tried,'two').minutes,'two');
+});
+
+test('only the two changes in setting play the reconnect sound',()=>{
+ const initial=startOutside('1234');
+ let state=initial;const transitions=[];
+ for(const word of ['no','yes','continue','one','continue','continue','continue','continue','continue',...Array(7).fill('zero'),'continue','yes','continue','no','continue','yes']){
+  state=nextState(state,word);
+  if(outsideBeat(state).leadIn?.clip.endsWith('line-reconnect.mp3'))transitions.push(state.scene);
+ }
+ assert.deepEqual(transitions,['control-arrive','dorm-start']);
+});
+
+test('Outside Line checkpoints preserve story choices but reject invalid or unrelated stored state',()=>{
+ const {code,scene}=startOutside('8751');
+ const valid={scene:'control-lottery',code,lotteryDigits:[0,2,2],echoDigit:2,leadInPlayed:true};
+ const saved=outsideCheckpoint(valid);assert.deepEqual(saved.lotteryDigits,[0,2,2]);assert.equal(saved.echoDigit,2);assert.equal(saved.leadInPlayed,true);
+ assert.deepEqual(readOutsideCheckpoint({getItem:key=>key===outsideSaveKey?JSON.stringify(valid):null}),saved);
+ for(const bad of [{...valid,code:'oops'},{...valid,scene:'help'},{...valid,lotteryDigits:[10]},{...valid,lotteryDigits:Array(7).fill(0)},{...valid,scene:'control-done'},{...valid,scene:'retry-loop',retryStep:99}])assert.equal(outsideCheckpoint(bad),null);
+ assert.equal(readOutsideCheckpoint({getItem(){throw Error('denied');}}),null);
 });
