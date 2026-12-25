@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {grantCodeRead} from '../outside-beat-one.js';
 import {episode,initialState,startOutside,nextState,resultFor,recordedScenes,outsideBeat,outsideCheckpoint,readOutsideCheckpoint,outsideSaveKey} from '../outside-line.js';
 const run=(...commands)=>commands.reduce(nextState,initialState);
 const heard=['yes','continue'];
@@ -59,7 +60,7 @@ test('all three microwave numbers play the same conversation and end at their ow
 test('control room code originates in the run, cleaner digits come only from the player',()=>{
  const start=startOutside('2704'); const steps=['no','yes','continue','one','continue','continue','continue'];
  let state=steps.reduce(nextState,start);assert.equal(state.scene,'control-code');
- assert.equal(state.code,'2704');assert.deepEqual(outsideBeat(state).extraClips.map(s=>s.split('/').at(-1)),['control-digit-2.mp3','control-digit-7.mp3','control-digit-0.mp3','control-digit-4.mp3']);
+ assert.equal(state.code,'2704');assert.deepEqual(outsideBeat(state).extraClips.map(s=>s.split('/').at(-1)),['control-digit-2-v02.mp3','control-digit-7-v08.mp3','control-digit-0-v07.mp3','control-digit-4-v04.mp3']);
  state=['continue','continue'].reduce(nextState,state);assert.equal(state.scene,'control-lottery');
  for(const invalid of [undefined,'yes','continue','123','left'])assert.equal(nextState(state,invalid),state);
  const words=['zero','zero','two','two','nine','four','zero'];
@@ -88,12 +89,13 @@ test('numbers above three retry the kitchen question without selecting a duratio
  assert.equal(nextState(tried,'two').minutes,'two');
 });
 
-test('only the two changes in setting play the reconnect sound',()=>{
+test('the opening has its own start chime and only setting changes have the disconnect/connect cue',()=>{
  const initial=startOutside('1234');
+ assert.match(outsideBeat(initial).leadIn.clip,/line-start\.mp3$/);
  let state=initial;const transitions=[];
  for(const word of ['no','yes','continue','one','continue','continue','continue','continue','continue',...Array(7).fill('zero'),'continue','yes','continue','no','continue','yes']){
   state=nextState(state,word);
-  if(outsideBeat(state).leadIn?.clip.endsWith('line-reconnect.mp3'))transitions.push(state.scene);
+  if(outsideBeat(state).leadIn?.clip.endsWith('line-switch.mp3'))transitions.push(state.scene);
  }
  assert.deepEqual(transitions,['control-arrive','dorm-start']);
 });
@@ -105,4 +107,20 @@ test('Outside Line checkpoints preserve story choices but reject invalid or unre
  assert.deepEqual(readOutsideCheckpoint({getItem:key=>key===outsideSaveKey?JSON.stringify(valid):null}),saved);
  for(const bad of [{...valid,code:'oops'},{...valid,scene:'help'},{...valid,lotteryDigits:[10]},{...valid,lotteryDigits:Array(7).fill(0)},{...valid,scene:'control-done'},{...valid,scene:'retry-loop',retryStep:99}])assert.equal(outsideCheckpoint(bad),null);
  assert.equal(readOutsideCheckpoint({getItem(){throw Error('denied');}}),null);
+});
+
+
+test('Grant opens and closes the code naturally, varying the middle even for repeated digits',()=>{
+ const exposures=new Map();
+ for(let n=1000;n<10000;n++){
+  const code=String(n);const choices=grantCodeRead(code);
+  assert.deepEqual(grantCodeRead(code),choices);assert.equal(choices.length,4);
+  const parts=choices.map(x=>x.match(/control-digit-(\d)-v(\d{2})\.mp3$/).slice(1));
+  assert.equal(parts.map(([d])=>d).join(''),code);assert.equal(parts[0][1],'02');assert.equal(parts[3][1],'04');
+  assert.equal(new Set(parts.map(([,v])=>v)).size,4);
+  for(const [d,v] of parts.slice(1,3)){if(!exposures.has(d))exposures.set(d,new Set());exposures.get(d).add(v);}
+ }
+ assert.equal(exposures.size,10);for(const variants of exposures.values())assert.equal(variants.size,8);
+ assert.deepEqual(grantCodeRead('1111').map(s=>s.match(/v(\d{2})/)[1]),['02','09','05','04']);
+ for(const bad of [null,'','0001','55555','abcd'])assert.deepEqual(grantCodeRead(bad),[]);
 });
