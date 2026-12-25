@@ -135,8 +135,14 @@ test('all three beat-one scenes play, the code and seven digits are distinct, an
  await page.locator('#yes').click();await expect(page.locator('#hint')).toContainText('apologize to the pizza place');
  await page.locator('#no').click();await expect(page.locator('#hint')).toContainText('Will the laundry come back');
  await page.locator('#yes').click();await expect(page.locator('#state')).toContainText('End of this playtest');
+ expect(await page.evaluate(()=>localStorage.getItem('voicedriver.outside-line.save.v1'))).toBeNull();
  const {clips,mics}=await page.evaluate(()=>({clips:window.beatClips,mics:window.beatMics}));
  expect(mics).toBe(0);expect(clips.filter(x=>x==='control-lottery.mp3')).toHaveLength(1);
+ expect(clips.filter(x=>x==='line-reconnect.mp3')).toHaveLength(2);
+ expect(clips).toEqual(expect.arrayContaining(['control-done.mp3','dorm-start.mp3']));
+ expect(clips[clips.indexOf('control-arrive.mp3')-1]).toBe('line-reconnect.mp3');
+ expect(clips[clips.indexOf('dorm-start.mp3')-1]).toBe('line-reconnect.mp3');
+ expect(clips.slice(clips.indexOf('control-lottery.mp3')+1,clips.indexOf('control-done.mp3'))).toEqual([0,7,7,2,4,9,0].map(n=>`sam-digit-${n}.mp3`));
  expect(clips.slice(-6)).toEqual(['dorm-start.mp3','dorm-plant-yes.mp3','dorm-pizza.mp3','dorm-pizza-no.mp3','dorm-laundry.mp3','dorm-laundry-yes.mp3']);
 });
 
@@ -144,9 +150,9 @@ test('every control-room and dorm recording decodes, including all ten spoken di
  await page.goto('/');
  const names=await page.evaluate(async()=>{
   const {beatOne}=await import('/outside-beat-one.js');
-  return [...Object.keys(beatOne),...Array.from({length:10},(_,i)=>`control-digit-${i}`)];
+  return [...Object.keys(beatOne),'line-reconnect',...Array.from({length:10},(_,i)=>[`control-digit-${i}`,`sam-digit-${i}`]).flat()];
  });
- expect(names).toHaveLength(24);
+ expect(names).toHaveLength(35);
  const decoded=await page.evaluate(async clips=>{
   const ctx=new AudioContext();try{
    return await Promise.all(clips.map(async id=>{
@@ -202,4 +208,58 @@ test('an interrupted browser receiver during No #3 keeps that retry and can reop
   if(i===5)await expect(page.locator('#caption')).toContainText("Let's keep trying");
  }
  await page.locator('#yes').click();await page.clock.runFor(1500);await expect(page.locator('#hint')).toContainText('How many minutes?');
+});
+
+
+test('Outside Line pause and reload keep the current ticket; reset clears only this run',async({page})=>{
+ await page.addInitScript(()=>{
+  window.played=[];window.mics=0;window.hide=()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));};
+  window.show=()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));};
+  navigator.mediaDevices.getUserMedia=()=>{window.mics++;throw Error('No microphone expected');};
+  window.Audio=class{pause(){}load(){}removeAttribute(){}play(){window.played.push(this.src.split('/').at(-1));setTimeout(()=>this.onended?.(),120);return Promise.resolve();}};
+ });
+ await page.setViewportSize({width:390,height:844});await page.goto('/');await page.clock.install();await page.locator('#storyChoice').selectOption('outside');
+ await page.evaluate(()=>localStorage.setItem('voicedriver.lantern-below.save.v1','other-story-save'));
+ await page.locator('#lab').click();await page.clock.runFor(160);await page.locator('#yes').click();await page.clock.runFor(1450);
+ await page.locator('#outside-two').click();await page.clock.runFor(6800);await expect(page.locator('#hint')).toContainText('Digit 1 of 7');
+ await page.locator('#outside-zero').click();await page.clock.runFor(180);await expect(page.locator('#hint')).toContainText('Digit 2 of 7');
+ await page.locator('#outside-seven').click();await page.clock.runFor(180);await expect(page.locator('#hint')).toContainText('Digit 3 of 7');
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('voicedriver.outside-line.save.v1')));
+ expect(saved.lotteryDigits).toEqual([0,7]);expect(saved.code).toMatch(/^\d{4}$/);
+ await page.evaluate(()=>window.hide());await expect(page.locator('#state')).toContainText('app left the foreground');
+ await page.evaluate(()=>window.show());await page.clock.runFor(700);await expect(page.locator('#lab')).toHaveText('Resume Outside Line with buttons');
+ await page.locator('.player').screenshot({path:'/downloads/VoiceDriver-resume-reset-390.png'});
+ await page.locator('#lab').click();await page.clock.runFor(200);await expect(page.locator('#hint')).toContainText('Digit 3 of 7');
+ expect(await page.evaluate(()=>window.played.filter(x=>x==='sam-digit-7.mp3').length)).toBe(1);
+ await page.reload();await page.locator('#storyChoice').selectOption('outside');await expect(page.locator('#lab')).toHaveText('Resume Outside Line with buttons');
+ await page.locator('#lab').click();await page.clock.runFor(200);await expect(page.locator('#hint')).toContainText('Digit 3 of 7');
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('voicedriver.outside-line.save.v1')).code)).toBe(saved.code);
+ await page.locator('#stop').click();await page.locator('#outside-reset-story').click();await expect(page.locator('#state')).toHaveText('Outside Line reset');
+ expect(await page.evaluate(()=>localStorage.getItem('voicedriver.outside-line.save.v1'))).toBeNull();
+ expect(await page.evaluate(()=>localStorage.getItem('voicedriver.lantern-below.save.v1'))).toBe('other-story-save');
+ await page.locator('#lab').click();await page.clock.runFor(200);await expect(page.locator('#hint')).toContainText('Can you hear us?');
+ expect(await page.evaluate(()=>window.mics)).toBe(0);
+});
+
+test('after the page returns, Outside Line waits for a new voice start and resumes the same retry',async({page})=>{
+ await page.addInitScript(()=>{
+  window.trace=[];window.currentSpeech=null;
+  window.visible=f=>{Object.defineProperty(document,'hidden',{configurable:true,value:!f});document.dispatchEvent(new Event('visibilitychange'));};
+  navigator.mediaDevices.getUserMedia=async()=>{window.trace.push('permission');return {getTracks:()=>[{stop(){}}],getAudioTracks:()=>[{}]};};
+  window.Audio=class{pause(){}load(){}removeAttribute(){}play(){window.trace.push(this.src.split('/').at(-1));setTimeout(()=>this.onended?.(),120);return Promise.resolve();}};
+  window.SpeechRecognition=class{start(){window.trace.push('mic start');window.currentSpeech=this;}abort(){window.trace.push('mic stop');}};
+  window.say=t=>window.currentSpeech?.onresult?.({resultIndex:0,results:[{0:{transcript:t,confidence:.95},isFinal:true}]});
+ });
+ await page.goto('/');await page.clock.install();await page.locator('#storyChoice').selectOption('outside');await page.locator('#engine').selectOption('browser');await page.locator('#prepare').click();
+ await page.locator('#start').click();await page.clock.runFor(850);
+ await page.evaluate(()=>window.say('no'));await page.clock.runFor(850);await expect(page.locator('#caption')).toContainText('Can you hear us now?');
+ await page.evaluate(()=>window.visible(false));await expect(page.locator('#state')).toContainText('app left the foreground');
+ expect(await page.evaluate(()=>window.trace.at(-1))).toBe('mic stop');
+ const count=await page.evaluate(()=>window.trace.length);
+ await page.evaluate(()=>window.visible(true));await page.clock.runFor(1200);
+ expect(await page.evaluate(()=>window.trace.length)).toBe(count);
+ await expect(page.locator('#start')).toHaveText('Prepare receiver');await page.locator('#start').click();
+ await expect(page.locator('#start')).toHaveText('Resume Outside Line with voice');await page.locator('#start').click();await page.clock.runFor(850);
+ expect(await page.evaluate(n=>window.trace.slice(n),count)).toEqual(['permission','retry-setting.mp3','mic start']);
+ await page.evaluate(()=>window.say('no'));await page.clock.runFor(850);await expect(page.locator('#caption')).toContainText("the mic across the kitchen");
 });
