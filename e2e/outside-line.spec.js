@@ -116,7 +116,7 @@ test('Outside Line production opening audio decodes and starts in the actual bro
  expect(await page.evaluate(()=>window.openingMic)).toBe(0);
 });
 
-test('all three beat-one scenes play, the code and seven digits are distinct, and the dorm ends the slice',async({page})=>{
+test('both rounds play, keeping the ticket, spoken code and all six new yes/no choices distinct',async({page})=>{
  await page.addInitScript(()=>{
   window.beatClips=[];window.beatMics=0;
   navigator.mediaDevices.getUserMedia=()=>{window.beatMics++;throw Error('Unexpected mic');};
@@ -136,26 +136,43 @@ test('all three beat-one scenes play, the code and seven digits are distinct, an
  await expect(page.locator('#hint')).toContainText('Is the plant mad');await expect(page.locator('#outside-numbers')).toBeHidden();
  await page.locator('#yes').click();await expect(page.locator('#hint')).toContainText('apologize to the pizza place');
  await page.locator('#no').click();await expect(page.locator('#hint')).toContainText('Will the laundry come back');
- await page.locator('#yes').click();await expect(page.locator('#state')).toContainText('End of this playtest');
+ await page.locator('#yes').click();
+ for(const [hint,answer] of [
+  ['Should Mira open one','no'],['Do you think Mira got in','yes'],
+  ['Are you biological','no'],['Are you sentient','yes'],
+  ['Are Dev’s missing socks','no'],['Does Dev like Jules','no'],
+ ]){
+   await expect(page.locator('#hint')).toContainText(hint);
+   await expect(page.locator('#outside-numbers')).toBeHidden();
+   if(hint==='Does Dev like Jules')await page.locator('.player').screenshot({path:'/downloads/VoiceDriver-Beat2-dorm-choice-390.png'});
+   await page.locator(`#${answer}`).click();
+ }
+ await expect(page.locator('#state')).toContainText('End of this playtest');
  expect(await page.evaluate(()=>localStorage.getItem('voicedriver.outside-line.save.v1'))).toBeNull();
  const {clips,mics}=await page.evaluate(()=>({clips:window.beatClips,mics:window.beatMics}));
  expect(mics).toBe(0);expect(clips.filter(x=>x==='control-lottery.mp3')).toHaveLength(1);
  expect(clips.filter(x=>x==='line-start.mp3')).toHaveLength(1);expect(clips.slice(0,2)).toEqual(['line-start.mp3','opening-hear.mp3']);
- expect(clips.filter(x=>x==='line-switch.mp3')).toHaveLength(2);
+ expect(clips.filter(x=>x==='line-switch.mp3')).toHaveLength(5);
  expect(clips).toEqual(expect.arrayContaining(['control-done.mp3','dorm-start.mp3']));
  expect(clips[clips.indexOf('control-arrive.mp3')-1]).toBe('line-switch.mp3');
  expect(clips[clips.indexOf('dorm-start.mp3')-1]).toBe('line-switch.mp3');
  expect(clips.slice(clips.indexOf('control-lottery.mp3')+1,clips.indexOf('control-done.mp3'))).toEqual([0,7,7,2,4,9,0].map(n=>`sam-digit-${n}.mp3`));
- expect(clips.slice(-6)).toEqual(['dorm-start.mp3','dorm-plant-yes.mp3','dorm-pizza.mp3','dorm-pizza-no.mp3','dorm-laundry.mp3','dorm-laundry-yes.mp3']);
+ const final=clips.indexOf('kitchen-letters.mp3');
+ expect(clips.slice(final-7,final-1)).toEqual(['dorm-start.mp3','dorm-plant-yes.mp3','dorm-pizza.mp3','dorm-pizza-no.mp3','dorm-laundry.mp3','dorm-laundry-yes.mp3']);
+ for(const [i,scene] of ['kitchen-letters','control-simple','dorm-socks'].entries()){
+  expect(clips[clips.indexOf(`${scene}.mp3`)-1],`reconnect ${i+3}`).toBe('line-switch.mp3');
+ }
+ expect(clips.slice(-3)).toEqual(['dorm-crush.mp3','dorm-crush-no.mp3','dorm-wrap.mp3']);
 });
 
-test('all control-room and dorm recordings decode, including 100 Grant reads and ten Sam echoes',async({page})=>{
+test('all 147 Outside Line scene and digit recordings decode in Chromium',async({page})=>{
  await page.goto('/');
  const names=await page.evaluate(async()=>{
   const {beatOne}=await import('/outside-beat-one.js');
-  return [...Object.keys(beatOne),'line-start','line-switch',...Array.from({length:10},(_,i)=>[`sam-digit-${i}`,...Array.from({length:10},(_,v)=>`control-digit-${i}-v${String(v+1).padStart(2,'0')}`)]).flat()];
+  const {beatTwo}=await import('/outside-beat-two.js');
+  return [...Object.keys(beatOne),...Object.keys(beatTwo),'line-start','line-switch',...Array.from({length:10},(_,i)=>[`sam-digit-${i}`,...Array.from({length:10},(_,v)=>`control-digit-${i}-v${String(v+1).padStart(2,'0')}`)]).flat()];
  });
- expect(names).toHaveLength(126);
+ expect(names).toHaveLength(147);
  const decoded=await page.evaluate(async clips=>{
   const ctx=new AudioContext();try{
    const all=[];
@@ -267,4 +284,21 @@ test('after the page returns, Outside Line waits for a new voice start and resum
  await expect(page.locator('#start')).toHaveText('Resume Outside Line with voice');await page.locator('#start').click();await page.clock.runFor(850);
  expect(await page.evaluate(n=>window.trace.slice(n),count)).toEqual(['permission','retry-setting.mp3','mic start']);
  await page.evaluate(()=>window.say('no'));await page.clock.runFor(850);await expect(page.locator('#caption')).toContainText("the mic across the kitchen");
+});
+
+test('Outside Line can resume the second-round kitchen question without replaying its completed connect cue',async({page})=>{
+ await page.addInitScript(()=>{
+  window.returnAudio=[];window.returnMics=0;
+  navigator.mediaDevices.getUserMedia=()=>{window.returnMics++;throw Error('Unexpected mic');};
+  window.Audio=class{pause(){}load(){}removeAttribute(){}play(){window.returnAudio.push(this.src.split('/').at(-1));setTimeout(()=>this.onended?.(),20);return Promise.resolve();}};
+ });
+ await page.goto('/');await page.evaluate(()=>localStorage.setItem('voicedriver.outside-line.save.v1',JSON.stringify({scene:'kitchen-letters',code:'4871',lotteryDigits:[2,3,8,0,1,2,3],leadInPlayed:true})));
+ await page.reload();await page.locator('#storyChoice').selectOption('outside');await expect(page.locator('#lab')).toContainText('Resume');await page.locator('#lab').click();
+ await expect(page.locator('#hint')).toContainText('Should Mira open one');
+ expect(await page.evaluate(()=>window.returnAudio)).toEqual(['kitchen-letters.mp3']);
+ await page.locator('#no').click();await expect(page.locator('#hint')).toContainText('Do you think Mira got in');
+ await page.locator('#yes').click();await expect(page.locator('#hint')).toContainText('Are you biological');
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('voicedriver.outside-line.save.v1')));
+ expect(saved).toMatchObject({scene:'control-simple',code:'4871',lotteryDigits:[2,3,8,0,1,2,3],leadInPlayed:true});
+ expect(await page.evaluate(()=>window.returnMics)).toBe(0);
 });

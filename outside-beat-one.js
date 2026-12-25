@@ -202,7 +202,7 @@ export const beatOne = {
       ]
     ],
     "act": "04 · Dorm",
-    "playtestEnd": true
+    "action": "Continue"
   },
   "dorm-laundry-no": {
     "title": "Laundry: no",
@@ -213,7 +213,7 @@ export const beatOne = {
       ]
     ],
     "act": "04 · Dorm",
-    "playtestEnd": true
+    "action": "Continue"
   }
 };
 export const beatOneLineStarts=Object.freeze({
