@@ -1,4 +1,4 @@
-import {beatOne,beatOneLineStarts,digitWords,freshGameCode} from './outside-beat-one.js';
+import {beatOne,beatOneLineStarts,digitWords,freshGameCode,grantCodeRead} from './outside-beat-one.js';
 import { microwave, microwaveChoices, microwaveVoiceChoices, microwaveLineStarts, microwaveResult } from './outside-microwave.js';
 import { hearingRetries, hearingRetry, hearingScenes, opening, openingRecordings, outsideLineStarts } from './outside-opening.js';
 
@@ -84,9 +84,10 @@ export function outsideBeat(state){
   const result={...beat,clip:outsideAudioPath(id),lineStarts:outsideLineStarts[id]??microwaveLineStarts[id]??beatOneLineStarts[id]};
   if(id==='control-code'&&state.code){
     result.lines=[...beat.lines,['Grant',state.code.split('').join(' ')+'.']];
-    result.extraClips=state.code.split('').map(d=>`./audio/outside-line/control-digit-${d}.mp3`);
+    result.extraClips=grantCodeRead(state.code);
   }
-  if(id==='control-arrive'||id==='dorm-start')result.leadIn={clip:'./audio/outside-line/line-reconnect.mp3',caption:'[The line cuts. Radio static, then three short reconnect beeps.]'};
+  if(id==='hear')result.leadIn={clip:'./audio/outside-line/line-start.mp3',caption:'[A startup chime. The line opens.]'};
+  if(id==='control-arrive'||id==='dorm-start')result.leadIn={clip:'./audio/outside-line/line-switch.mp3',caption:'[The line cuts with radio static and beeps. A rising chime signals the new connection.]'};
   if(Number.isInteger(state.echoDigit)&&(id==='control-lottery'||id==='control-done')){
     result.leadIn={clip:`./audio/outside-line/sam-digit-${state.echoDigit}.mp3`,caption:`Sam: ${state.echoDigit}.`};
   }

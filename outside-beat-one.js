@@ -1,6 +1,17 @@
 export const digitWords = Object.freeze(['zero','one','two','three','four','five','six','seven','eight','nine']);
 export const digitLabel=word=>String(digitWords.indexOf(word));
 export function freshGameCode(random=Math.random){return String(1000+Math.floor(random()*9000));}
+const middleReads=Object.freeze(['01','03','05','06','07','08','09','10']);
+export function grantCodeRead(code){
+  if(typeof code!=='string'||!/^[1-9]\d{3}$/.test(code))return [];
+  const digits=Array.from(code,Number);
+  // Let the same fictional code keep its delivery after a pause or a reload.
+  const left=(digits[0]*3+digits[1]+digits[3]*2)%middleReads.length;
+  const other=(digits[1]*5+digits[2]*3+digits[3])%(middleReads.length-1);
+  const right=other>=left?other+1:other;
+  const reads=['02',middleReads[left],middleReads[right],'04'];
+  return digits.map((digit,i)=>`./audio/outside-line/control-digit-${digit}-v${reads[i]}.mp3`);
+}
 export const beatOne = {
   "control-arrive": {
     "title": "Control room: overnight",
