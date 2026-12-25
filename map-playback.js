@@ -68,9 +68,22 @@ export function mountMapPlayback(kind, host, display, cards, wires){
  async function playback(setupVoice=false){
   const currentSession=session,currentTurn=++turn;clearTimeout(timer);receiver.closeWindow();cancelAudio();phase='playing';
   const scene=mapScene(kind,state);$('map-playing-title').textContent=scene.title;$('map-caption').textContent=[scene.notice,scene.caption].filter(Boolean).join('\n');$('map-caption').hidden=false;
-  status(scene.clip?'Playing. Answers open when this line finishes.':scene.notice||'Read this story beat.');
+  status((scene.leadIn||scene.clip)?'Playing. Answers open when this line finishes.':scene.notice||'Read this story beat.');
   try{
-   const playing=(async()=>{for(const clip of [scene.clip,...(scene.extraClips??[])].filter(Boolean)){if(!active||session!==currentSession||currentTurn!==turn||!await playClip(clip,clip===scene.clip?scene.lineStarts:[]))return false;}return true;})();
+   const valid=()=>active&&session===currentSession&&currentTurn===turn;
+   const playing=(async()=>{
+    if(scene.leadIn){
+     $('map-caption').textContent=scene.leadIn.caption;
+     if(!await playClip(scene.leadIn.clip)||!valid())return false;
+     $('map-caption').textContent=[scene.notice,scene.caption].filter(Boolean).join('\n');
+    }
+    for(const clip of [scene.clip,...(scene.extraClips??[])].filter(Boolean)){
+     if(!valid())return false;
+     const playback=playClip(clip,clip===scene.clip?scene.lineStarts:[]);render();
+     if(!await playback)return false;
+    }
+    return true;
+   })();
    if(setupVoice)voiceStarting=receiver.start($('map-engine').value).catch(()=>{if(active&&session===currentSession){voiceReady=false;setupStatus('Voice did not start. Tap choices are still available.');}});
    render();
    timer=setTimeout(()=>{if(active&&session===currentSession&&currentTurn===turn)stop('Audio or voice setup stalled. No answer was chosen.');},40000);

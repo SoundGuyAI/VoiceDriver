@@ -90,7 +90,7 @@ export const beatOne = {
     "lines": [
       [
         "Sam",
-        "Seven. Got them. Now where did I put those gloves?"
+        "Okay, I got it, seven numbers. Thank you."
       ]
     ],
     "act": "03 · Control room",

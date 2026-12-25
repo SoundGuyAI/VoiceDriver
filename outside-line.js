@@ -25,7 +25,8 @@ export const episode = {
   paused:{title:'The call paused',act:'No answer chosen',lines:[['Mira','The connection is too faint. Let’s try this again later.']]},
 };
 export function nextState(state, choice) {
-  const next = (scene, patch={})=>({...state,notice:undefined,scene,...patch});
+  const {echoDigit:previousEcho,leadInPlayed,...base}=state;
+  const next = (scene, patch={})=>({...base,notice:undefined,scene,...patch});
   const hearing=hearingScenes.indexOf(state.scene);
   if(hearing!==-1){
     if(choice==='yes'){const {retryStep,notice,...rest}=state;return {...rest,scene:'connected'};}
@@ -50,8 +51,9 @@ export function nextState(state, choice) {
     case 'control-app': if(choice==='continue')return next('control-lottery',{lotteryDigits:[]}); break;
     case 'control-lottery': {
       if(!digitWords.includes(choice))break;
-      const lotteryDigits=[...(state.lotteryDigits??[]),digitWords.indexOf(choice)];
-      return next(lotteryDigits.length===7?'control-done':'control-lottery',{lotteryDigits});
+      const echoDigit=digitWords.indexOf(choice);
+      const lotteryDigits=[...(state.lotteryDigits??[]),echoDigit];
+      return next(lotteryDigits.length===7?'control-done':'control-lottery',{lotteryDigits,echoDigit});
     }
     case 'control-done': if(choice==='continue')return next('dorm-start'); break;
     case 'dorm-start': if(['yes','no'].includes(choice))return next(`dorm-plant-${choice}`); break;
@@ -84,10 +86,14 @@ export function outsideBeat(state){
     result.lines=[...beat.lines,['Grant',state.code.split('').join(' ')+'.']];
     result.extraClips=state.code.split('').map(d=>`./audio/outside-line/control-digit-${d}.mp3`);
   }
+  if(id==='control-arrive'||id==='dorm-start')result.leadIn={clip:'./audio/outside-line/line-reconnect.mp3',caption:'[The line cuts. Radio static, then three short reconnect beeps.]'};
+  if(Number.isInteger(state.echoDigit)&&(id==='control-lottery'||id==='control-done')){
+    result.leadIn={clip:`./audio/outside-line/sam-digit-${state.echoDigit}.mp3`,caption:`Sam: ${state.echoDigit}.`};
+  }
   if(id==='control-lottery'){
     const n=state.lotteryDigits?.length??0;
     result.question=`Digit ${n+1} of 7.`;result.choices=digitWords;
-    if(n)result.clip=null;
+    if(n){result.clip=null;result.lines=[['Sam',`${state.lotteryDigits.at(-1)}.`]];}
   }
   return result;
 }
@@ -99,3 +105,21 @@ export function outsideChoices(state){
 export const outsidePlaytestEnd = 'End of this playtest. Later beats are not included.';
 
 export function outsideVoiceChoices(state){return ['microwave','microwave-too-long'].includes(state.scene)?microwaveVoiceChoices:outsideChoices(state);}
+
+export const outsideSaveKey='voicedriver.outside-line.save.v1';
+const liveScenes=new Set([...hearingScenes,'connected',...Object.keys(microwave),...Object.keys(beatOne)]);
+export function outsideCheckpoint(state){
+ if(!state||!liveScenes.has(state.scene)||typeof state.code!=='string'||!/^[1-9]\d{3}$/.test(state.code))return null;
+ const {scene,code,lotteryDigits,retryStep,minutes,echoDigit,leadInPlayed}=state;
+ if(!Array.isArray(lotteryDigits)||lotteryDigits.length>7||lotteryDigits.some(n=>!Number.isInteger(n)||n<0||n>9))return null;
+ if(scene==='retry-loop'&&(!Number.isInteger(retryStep)||retryStep<4||retryStep>13))return null;
+ if(scene==='microwave-wait'&&!microwaveChoices.includes(minutes))return null;
+ if(scene==='control-lottery'&&lotteryDigits.length>=7||scene==='control-done'&&lotteryDigits.length!==7)return null;
+ return {...initialState,scene,code,lotteryDigits:[...lotteryDigits],
+  ...(scene==='retry-loop'?{retryStep}:{}),...(microwaveChoices.includes(minutes)?{minutes}:{}),
+  ...(['control-lottery','control-done'].includes(scene)&&lotteryDigits.length>0&&echoDigit===lotteryDigits.at(-1)?{echoDigit}:{}),
+  ...(leadInPlayed===true?{leadInPlayed:true}:{})};
+}
+export function readOutsideCheckpoint(storage){
+ try{return outsideCheckpoint(JSON.parse(storage.getItem(outsideSaveKey)));}catch{return null;}
+}

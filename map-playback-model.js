@@ -17,7 +17,7 @@ export function mapOptions(kind,{id,story}){
 }
 export function mapScene(kind,{id,story}){
  if(kind==='outside'){
-  const s=outsideBeat(story);return {title:story.scene==='retry-loop'?episode[story.scene].title:s.title,caption:[s.cue,...s.lines.map(([who,line])=>`${who}: ${line}`)].filter(Boolean).join('\n'),question:s.question,notice:story.notice,clip:s.clip,lineStarts:s.lineStarts,extraClips:s.extraClips,autoContinue:Boolean(s.action),endStatus:s.playtestEnd?outsidePlaytestEnd:undefined};
+  const s=outsideBeat(story);return {title:story.scene==='retry-loop'?episode[story.scene].title:s.title,leadIn:s.leadIn,caption:[s.cue,...s.lines.map(([who,line])=>`${who}: ${line}`)].filter(Boolean).join('\n'),question:s.question,notice:story.notice,clip:s.clip,lineStarts:s.lineStarts,extraClips:s.extraClips,autoContinue:Boolean(s.action),endStatus:s.playtestEnd?outsidePlaytestEnd:undefined};
  }
  const markers={'skip-inspect':['Keep moving','Continue without an object or clue.'],'sluice-cleared':['Sluice drains','The water runs out.'],'dry-steps':['Dry steps','Take the dry way down.'],'door-opened':['Door opens','The chain falls slack.']};
  if(markers[id]){const [title,caption]=markers[id];return {title,caption,clip:null};}
@@ -30,7 +30,8 @@ export function jumpMap(kind,id,current,visited=[]){
  const withDigits=found=>{
   if(kind!=='outside'||!found)return found;
   const digits=current.story.lotteryDigits??[];
-  return {...found,story:{...found.story,lotteryDigits:id==='control-lottery'&&digits.length===7?[]:[...digits]}};
+  const {echoDigit,...story}=found.story;
+  return {...found,story:{...story,lotteryDigits:id==='control-lottery'&&digits.length===7?[]:[...digits]}};
  };
  if(previous)return withDigits(previous);
  const search=start=>{const queue=[start],seen=new Set();for(const state of queue){

@@ -1,7 +1,7 @@
 import {digitWords} from './outside-beat-one.js';
 import story from './story.json';
 import fullStory from './cypher-full.json';
-import { initialState, startOutside, nextState, outsideBeat, outsideChoices, outsideVoiceChoices, outsidePlaytestEnd, resultFor } from './outside-line.js';
+import { initialState, startOutside, nextState, outsideBeat, outsideChoices, outsideVoiceChoices, outsidePlaytestEnd, resultFor, outsideSaveKey, outsideCheckpoint, readOutsideCheckpoint } from './outside-line.js';
 import {hearingScenes} from './outside-opening.js';
 import { transition } from './logic.js';
 import { dungeonAudioPath } from './dungeon.js';
@@ -15,6 +15,22 @@ let hybrid=false,skipPlayback=null,speechAgain=null,recovery=null,recovering=fal
 const feedback=speechFeedback(document.querySelector('.player'),$('voice-detected'));
 let cancelPlayback=null, cancelGap=null, preparing=false, preparationToken=0;
 let outsideState=initialState, outsideSession=false, dungeonSession=false,dungeonMic=false;
+let savedOutside=null,outsideSaveStored=true;
+try{savedOutside=readOutsideCheckpoint(localStorage);}catch{outsideSaveStored=false;}
+function saveOutside(state){
+ savedOutside=outsideCheckpoint(state);
+ try{
+  if(savedOutside)localStorage.setItem(outsideSaveKey,JSON.stringify(savedOutside));else localStorage.removeItem(outsideSaveKey);
+  outsideSaveStored=true;
+ }catch{outsideSaveStored=false;}
+}
+function takeOutsideState(state){outsideState=state;saveOutside(state);}
+function resetOutside(){
+ if(active||preparing||!isOutside()||!savedOutside)return;
+ saveOutside(null);outsideState=initialState;status('Outside Line reset');
+ $('caption').textContent='A voice in the kitchen';$('hint').textContent='Start while parked. Your first answer checks the connection.';controls();
+}
+
 const isDungeon=()=>$('storyChoice').value==='dungeon';
 const isOutside=()=>$('storyChoice').value==='outside';
 const isFull=()=>$('storyChoice').value==='full';
@@ -42,12 +58,15 @@ function controls(){
  for(const id of ['yes','no'])$(id).hidden=numberChoices;
  for(const word of digitWords){const button=$(`outside-${word}`);button.hidden=!words.includes(word);button.disabled=!listening;}
  const manual=selectedReceiver()==='manual',ready=micReady(),voiceStory=!isFull()&&!manual;
- const startLabel=isFull()?'Play Wall Tones story':isOutside()?'Start Outside Line with voice':'Start hands-free drama';
+ const startLabel=isFull()?'Play Wall Tones story':isOutside()?(savedOutside?'Resume Outside Line with voice':'Start Outside Line with voice'):'Start hands-free drama';
  const nextStep=ready?null:preparing?'Preparing receiver…':prepareLabel;
  $('start').textContent=voiceStory&&nextStep?nextStep:startLabel;
  $('start').hidden=!isFull()&&manual;
- $('lab').textContent=isOutside()?'Play Outside Line with buttons':'Open button Lab';$('lab').hidden=isFull();$('lab').classList.toggle('primary',manual);
- $('hybrid').hidden=!voiceStory||!ready;$('stop').disabled=!active;
+ $('lab').textContent=isOutside()?(savedOutside&&!active?'Resume Outside Line with buttons':'Play Outside Line with buttons'):'Open button Lab';$('lab').hidden=isFull();$('lab').classList.toggle('primary',manual);
+ $('hybrid').hidden=!voiceStory||!ready;$('hybrid').textContent=isOutside()&&savedOutside&&!active?'Resume with voice + buttons':'Start with voice + buttons';$('stop').disabled=!active;
+ $('outside-save').hidden=!isOutside()||!savedOutside||active;
+ $('outside-reset-story').disabled=preparing||active;
+ $('outside-save-status').textContent=outsideSaveStored?'Resume returns to your current prompt. Reset clears this run.':'Resume works in this open page only because this browser blocked saving.';
  const dungeonVoice=$('dungeon-voice'),dungeonHybrid=$('dungeon-hybrid'),dungeonButtons=$('dungeon-play');
  const dungeonStarted=$('dungeon-panel').dataset.started==='true';
  dungeonVoice.textContent=nextStep||(dungeonButtons.textContent.startsWith('Resume')?'Resume with voice':'Play with voice');
@@ -178,9 +197,15 @@ async function playOutside(current,initial=false){
   const caption=outsideCaption(beat);
   const clip=beat.clip;
   $('caption').scrollTop=0;
-  if(!clip){$('caption').textContent=caption;return Promise.resolve(true);}
   if(!initial)timer=setTimeout(()=>{if(current===token)pauseHearing('Outside Line audio stalled.','audio');},35000);
-  let played=await recording(clip,caption,current,'Outside Line',beat.lineStarts);
+  let played=true;
+  if(beat.leadIn&&!outsideState.leadInPlayed){
+    played=await recording(beat.leadIn.clip,beat.leadIn.caption,current,'Outside Line');
+    if(played&&active&&current===token)takeOutsideState({...outsideState,leadInPlayed:true});
+  }
+  if(!played||!active||current!==token)return false;
+  if(clip)played=await recording(clip,caption,current,'Outside Line',beat.lineStarts);
+  else $('caption').textContent=caption;
   for(const part of beat.extraClips??[]){
     if(!played||!active||current!==token)return false;
     played=await recording(part,caption,current,'Outside Line');
@@ -193,12 +218,12 @@ async function afterOutside(current){
   const beat=outsideBeat(outsideState);
   if(beat.action){
     if(!await gap(550)||!active||current!==token)return;
-    outsideState=nextState(outsideState,'continue');
+    takeOutsideState(nextState(outsideState,'continue'));
     if(await playOutside(current))await afterOutside(current);
     return;
   }
   if(beat.question){arm(current);return;}
-  if(beat.playtestEnd){await stop(outsidePlaytestEnd);return;}
+  if(beat.playtestEnd){saveOutside(null);await stop(outsidePlaytestEnd);return;}
   const result=outsideState.scene==='ballot'?resultFor(outsideState.outcome):null;
   if(result){$('outsideOutcome').textContent=result;$('outsideOutcome').hidden=false;}
   await stop(outsideState.scene==='paused'?'Call paused. No story decision was made.':outsideState.scene==='leave'?'Call ended.':'Outside Line: episode complete');
@@ -232,7 +257,7 @@ async function answer(word,source='tap'){
   if(outsideSession){
     if(recovery==='voice'&&source==='tap'){recovery=null;lab=true;hybrid=false;}
     const next=nextState(outsideState,word);if(next===outsideState){log(`Ignored ${word}: not a choice for this scene.`);return;}
-    heard();listening=false;receiver.closeWindow();clearTimeout(timer);const current=token;outsideState=next;
+    heard();listening=false;receiver.closeWindow();clearTimeout(timer);const current=token;takeOutsideState(next);
     try{if(await playOutside(current))await afterOutside(current);}catch(error){if(current===token)pauseHearing(error.message,'audio');}
     return;
   }
@@ -287,7 +312,9 @@ async function begin(mode){
   if(mode==='story'&&isFull()){active=true;lab=false;++token;const current=token;controls();try{const playing=playFull(current);stayAwake(current);await playing;}catch(error){if(current===token)fail(error.message);}return;}
   if(mode!=='lab' && receiver.prepared!==$('engine').value){status('Prepare the selected receiver in parked setup first.');$('prepare').scrollIntoView({block:'center'});$('prepare').focus();return;}
   lab=mode==='lab'; hybrid=mode==='hybrid';feedback.clear();const workbench=mode==='test';
-  outsideSession=!workbench&&isOutside();outsideState=outsideSession?startOutside():initialState;$('outsideOutcome').hidden=true;
+  outsideSession=!workbench&&isOutside();
+ if(outsideSession)takeOutsideState(savedOutside??startOutside());else outsideState=initialState;
+ $('outsideOutcome').hidden=true;
   if(!lab&&$('engine').value==='manual'){status('Buttons only is not a hands-free receiver. Choose the Lab.');return;}
   receiver.setAllowed();
   active=true;node='intro';++token;const current=token;controls();status('Starting...');
@@ -323,11 +350,11 @@ async function begin(mode){
     clearTimeout(timer);if(outsideSession)await afterOutside(current);else arm(current);
   }catch(error){if(current===token)fail(error.message);}
 }
-$('start').onclick=foregroundAction(()=>isFull()||micReady()?begin('story'):prepare());$('hybrid').onclick=foregroundAction(()=>begin('hybrid'));$('skip-line').onclick=foregroundAction(()=>{if(active&&!$('skip-line').hidden)skipPlayback?.();});$('lab').onclick=foregroundAction(()=>begin('lab'));$('test').onclick=foregroundAction(()=>begin('test'));$('stop').onclick=()=>void stop();$('prepare').onclick=foregroundAction(prepare);$('outside-resume').onclick=foregroundAction(resumeHearing);$('yes').onclick=foregroundAction(()=>answer('yes'));$('no').onclick=foregroundAction(()=>answer('no'));for(const word of digitWords)$(`outside-${word}`).onclick=foregroundAction(()=>answer(word));
+$('start').onclick=foregroundAction(()=>isFull()||micReady()?begin('story'):prepare());$('hybrid').onclick=foregroundAction(()=>begin('hybrid'));$('skip-line').onclick=foregroundAction(()=>{if(active&&!$('skip-line').hidden)skipPlayback?.();});$('lab').onclick=foregroundAction(()=>begin('lab'));$('test').onclick=foregroundAction(()=>begin('test'));$('stop').onclick=()=>void stop(outsideSession&&savedOutside?'Outside Line paused. Resume while parked.':undefined);$('outside-reset-story').onclick=foregroundAction(resetOutside);$('prepare').onclick=foregroundAction(prepare);$('outside-resume').onclick=foregroundAction(resumeHearing);$('yes').onclick=foregroundAction(()=>answer('yes'));$('no').onclick=foregroundAction(()=>answer('no'));for(const word of digitWords)$(`outside-${word}`).onclick=foregroundAction(()=>answer(word));
 $('engine').onchange=()=>{receiver.invalidate();launchError();capability();if(!active)status('Parked setup');controls();};
 const dungeon=mountDungeon($('dungeon-panel'));
 $('dungeon-voice').onclick=foregroundAction(()=>micReady()?beginDungeon('voice'):prepare());$('dungeon-hybrid').onclick=foregroundAction(()=>beginDungeon('hybrid'));$('dungeon-play').onclick=foregroundAction(()=>beginDungeon('buttons'));$('dungeon-stop').onclick=()=>void stop('Narration stopped. Your last choice is still saved.');
 $('storyChoice').onchange=()=>{const full=isFull();$('dungeon-panel').hidden=!isDungeon();dungeon.suspend();status('Parked setup');if(isDungeon()){$('introCopy').textContent='An original dungeon story told in second person.';$('storyBadge').textContent='THE LANTERN BELOW';$('state').textContent='Parked playtest';$('outsideOutcome').hidden=true;controls();return;}$('outsideOutcome').hidden=true;if(isOutside()){$('introCopy').textContent='Two friends in a kitchen test a line. You’re on the other end.';$('storyBadge').textContent='OUTSIDE LINE / EPISODE 1';$('caption').textContent='A voice in the kitchen';$('storySummary').textContent='An original story, separate from Cypher. Play with voice, buttons, or both while parked.';$('hint').textContent='Start while parked. Your first answer checks the connection.';controls();return;}$('introCopy').textContent=full?'Follow Cypher from first contact through the Wall Tones story.':'Listen to Cypher. Answer yes or no. Follow the signal.';$('storyBadge').textContent=full?'CYPHER / WALL TONES STORY':'CYPHER / LAB EXCERPT';$('caption').textContent=full?'Cypher: Wall Tones story':'A hidden channel. Two answers.';$('storySummary').textContent=full?'Listen in story order. No microphone or scores. Includes descriptions of violence and grief.':'Answer yes or no to continue the Lab excerpt.';$('hint').textContent=full?'Start while parked.':'Start once while parked. Listening opens automatically after each question.';controls();};
 $('threshold').oninput=()=>{$('thresholdValue').value=Number($('threshold').value).toFixed(2);};$('clear').onclick=()=>{$('log').replaceChildren();$('result').textContent='No results yet.';};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||preparing||micReady())){++preparationToken;preparing=false;receiver.invalidate();void stop('Paused: app left the foreground. Restart while parked.');}});window.addEventListener('pagehide',()=>{++preparationToken;preparing=false;receiver.invalidate();void stop();});
-window.addEventListener('pageshow',event=>{if(event.persisted){++preparationToken;preparing=false;receiver.invalidate();void stop('Restored tab. Prepare the microphone again while parked.');capability();}});capability();controls();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||preparing||micReady())){++preparationToken;preparing=false;receiver.invalidate();void stop(outsideSession&&savedOutside?'Outside Line paused when the app left the foreground. Resume while parked.':'Paused: app left the foreground. Restart while parked.');}});window.addEventListener('pagehide',()=>{++preparationToken;preparing=false;receiver.invalidate();void stop();});
+window.addEventListener('pageshow',event=>{if(event.persisted){++preparationToken;preparing=false;receiver.invalidate();void stop(outsideSession&&savedOutside?'Outside Line is still paused. Resume with buttons, or prepare the microphone while parked.':'Restored tab. Prepare the microphone again while parked.');capability();}});capability();controls();
