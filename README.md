@@ -47,6 +47,12 @@ The opening restores a voice-adapted connection check and retry in Kore (female)
 
 New opening clips use a 300-3300 Hz voice band, compression, 12-bit radio texture and a seeded pink-noise bed, mixed to 24 kHz mono and encoded once at 80 kbps MP3. Final encoded clips measure -18.7 to -18.9 LUFS with true peaks below -1.5 dBTP. Transcript alignment verifies the complete spoken lines and split boundaries. Subjective voice/sound matching and physical-device playback remain unverified.
 
+## Outside Line opening
+
+The call opens with Nico and Mira talking to each other before the first hearing check. Three explicit no answers take different troubleshooting paths. Yes always plays the same weak-connection exchange, then continues automatically to Episode 1's word check without repeating the hearing question. A fourth explicit no stops at a labeled playtest checkpoint, not a story ending. Silence, rejection, timeout, and interruptions still never select a branch.
+
+The five new opening clips use the existing synthesized cast (Nico: Achird; Mira: Erinome). The later Episode 1 dialogue and recordings stay unchanged. The larger stakes, time period, player identity and reveal, and story outcome after every retry fails are not decided here.
+
 ## Verification and caveats
 
 - Pure command parsing and story transitions are covered by Node tests.

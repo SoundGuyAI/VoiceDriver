@@ -69,8 +69,8 @@ export class Receiver {
     recognition.lang='en-US'; recognition.continuous=false; recognition.interimResults=false;
     if(this.prepared === 'device') recognition.processLocally=true;
     recognition.onresult=event=>{if(!this.active || generation !== this.generation || this.recognition !== recognition)return; const item=event.results[event.resultIndex]; if(item?.isFinal){const transcript=item[0].transcript; this.onWord(parseCommand(transcript,this.allowed),{top:transcript,score:item[0].confidence});}};
-    recognition.onerror=event=>{if(this.active && generation === this.generation && this.recognition === recognition && event.error !== 'aborted')this.onError(speechError(event.error));};
-    recognition.onend=()=>{if(this.active && generation === this.generation && this.recognition === recognition){this.recognition=null;this.onStatus('Browser listening ended. No automatic answer.');}};
+    recognition.onerror=event=>{if(this.active && generation === this.generation && this.recognition === recognition && event.error !== 'aborted')this.onError(speechError(event.error),event.error);};
+    recognition.onend=()=>{if(this.active && generation === this.generation && this.recognition === recognition){this.recognition=null;this.onStatus('Browser listening ended. No automatic answer.','browser-ended');}};
     try{recognition.start();}catch(error){this.onError(`Automatic microphone start failed: ${error.message}. Resume only while parked.`);}
   }
   closeWindow(){const recognition=this.recognition; this.recognition=null; recognition?.abort();}

@@ -1,25 +1,46 @@
-import { episode, initialState, nextState, resultFor } from './outside-line.js';
+import { episode, initialState, nextState } from './outside-line.js';
+import { hearingRetries } from './outside-opening.js';
 import { dungeonAnswer, dungeonClip, dungeonView, startDungeon } from './dungeon.js';
 
 const edge=(to,label,description)=>({to,label,description});
 const node=(id,title,summary,edges=[],options={})=>({id,title,summary,edges,...options});
 const episodeLines=id=>{const scene=episode[id];return [...(scene.cue?[`Scene direction: ${scene.cue}`]:[]),...scene.lines.map(([who,line])=>`${who}: ${line}`)];};
 const outsideNode=(id,summary,edges,options={})=>node(id,episode[id].title,summary,edges,{lines:[{lines:episodeLines(id)}],...options});
-const retry=(state,word,id)=>{
-  const once=nextState(state,word);const twice=nextState(once,word);
-  if(once.scene!==state.scene||twice.scene!=='paused')throw Error('Outside Line retry branches changed');
-  return {note:`${word==='yes'?'Yes':'No'} once: repeat this check. ${once.notice}`,edge:edge(id,`${word==='yes'?'Yes':'No'} twice`,'Repeat this check once; the same answer again pauses the call.')};
-};
-const name=nextState(initialState,'yes');const help=nextState(name,'no');const door=nextState(help,'yes');const open=nextState(door,'yes');const closed=nextState(door,'no');
-const hearingRetry=retry(initialState,'no','pause-hear');const nameRetry=retry(name,'yes','pause-name');
+const connected=nextState(initialState,'yes');const microwave=nextState(connected,'continue');
 const go=(state,word,label,description)=>edge(nextState(state,word).scene,label,description);
+const retrySetting=nextState(initialState,'no');const retryMic=nextState(retrySetting,'no');const retryOne=nextState(retryMic,'no');
+const retryLoop=nextState(retryOne,'no');
+const hearNode=(state,summary,onNo,joinEarly=false)=>outsideNode(state.scene,summary,[
+ {...go(state,'yes','Yes','Join the same weak-connection beat.'),joinEarly},go(state,'no','No',onNo),
+]);
 export const outsideRows=[
- [outsideNode('hear','Can you hear Nico and Mira?', [go(initialState,'yes','Yes','Continue to the word check.'),hearingRetry.edge],{note:hearingRetry.note})],
- [outsideNode('name','Did they say your name?',[go(name,'no','No','Continue to the invitation.'),nameRetry.edge],{note:nameRetry.note}),node('pause-hear','The call paused','The connection was too faint.',[],{kind:'end',lines:[{lines:episodeLines('paused')}]})],
- [outsideNode('help','Will you help with their decision?',[go(help,'yes','Yes','Hear the decision at the door.'),go(help,'no','No','End the call without a vote.')]),node('pause-name','The call paused','The word check did not pass.',[],{kind:'end',lines:[{lines:episodeLines('paused')}]})],
- [outsideNode('door','Do you open the kitchen door?',[go(door,'yes','Yes','Open the door and give the neighbor a vote.'),go(door,'no','No','Hear the neighbor without giving them a vote.')]),outsideNode('leave','The call ends without a vote or penalty.',[],{kind:'end'})],
- [outsideNode('open',resultFor('open'),[go(open,'continue',null,'Both branches rejoin at the ballot.')]),outsideNode('closed',resultFor('closed'),[go(closed,'continue',null,'Both branches rejoin at the ballot.')])],
- [outsideNode('ballot','Both paths share the ballot. Your choice still changes who had a vote and what the building logged.',[],{kind:'join-end'})],
+ [hearNode(initialState,'Overhear the setup. Can you hear Nico and Mira?', 'Try a different audio setting.',true)],
+ [hearNode(retrySetting,'Can you hear them after they change the setting?', 'Check which microphone the app picked.',true)],
+ [hearNode(retryMic,'Can you hear them after Nico switches microphones?', 'Let Mira speak alone.',true)],
+ [hearNode(retryOne,'Can you hear Mira on her own?', 'Keep trying different approaches.',true)],
+ [outsideNode('retry-loop','Nico and Mira keep changing how they try. Only a Yes moves on.',[go(retryLoop,'yes','Yes','Join the same weak-connection beat.')],{
+   note:'No stays on this card and plays another check. On the tenth No, Nico nearly gives up and Mira asks him to keep trying.',
+   lines:[...Object.values(hearingRetries),episode['retry-one']].map(beat=>({label:beat.title,lines:beat.lines.map(([who,line])=>`${who}: ${line}`)})),
+ })],
+ [outsideNode('connected','Every yes comes here. The call works, but only one word gets through at a time.',[go(connected,'continue',null,'Continue to the first question.')],{kind:'join'})],
+ [outsideNode('microwave','Nico and Mira give the assistant a small kitchen job: pick a number.',[
+   edge('wait-one','1','They set one minute.'),edge('wait-two','2','They set two minutes.'),edge('wait-three','3','They set three minutes.'),
+ ],{note:'A spoken number of four or higher plays another question on this card.',lines:[{lines:episodeLines('microwave')},{label:'If the number is too high',lines:episodeLines('microwave-too-long')}]})],
+ ['one','two','three'].map(word=>node(`wait-${word}`,episode['microwave-wait'].title,`They set ${word} ${word==='one'?'minute':'minutes'} and talk while they wait.`,[
+   go(nextState(microwave,word),'continue',null,'Hear what happens when the microwave beeps.'),
+ ],{lines:[{lines:episodeLines('microwave-wait')}]})),
+ ['microwave-cold','microwave-right','microwave-hot'].map(id=>outsideNode(id,'The number changes Nico and Mira’s lunch.',[edge('control-arrive',null,'After the line reconnects, the scene moves to the control room.')],{kind:'approach'})),
+ [outsideNode('control-arrive','A junior worker and his boss are on shift. The cleaner stops by.',[edge('control-code',null,'A buzzer sounds.')],{kind:'join'})],
+ [outsideNode('control-code','The boss reads a fresh four-digit code for this playthrough.',[edge('control-app',null,'Eli shows Grant the assistant.')])],
+ [outsideNode('control-app','Sam returns and gets invited to try the app.',[edge('control-lottery',null,'Sam asks the assistant for seven digits.')])],
+ [outsideNode('control-lottery','Give one digit at a time. Sam repeats each digit, and the story keeps all seven in order.',[edge('control-done',null,'After the seventh digit.')],{note:'The first six digits stay on this card. Nothing is drawn or announced in this beat.'})],
+ [outsideNode('control-done','Sam thanks the assistant for all seven numbers.',[edge('dorm-start',null,'After the line reconnects, the scene moves to the dorm.')])],
+ [outsideNode('dorm-start','Dev and Jules make the assistant their magic eight ball.',[edge('dorm-plant-yes','Yes','The plant is mad.'),edge('dorm-plant-no','No','The plant is not mad.')])],
+ ['yes','no'].map(word=>outsideNode(`dorm-plant-${word}`,'Dev accepts the verdict.',[edge('dorm-pizza',null,'Jules asks next.')],{kind:'approach'})),
+ [outsideNode('dorm-pizza','Should Jules apologize to the pizza place?',[edge('dorm-pizza-yes','Yes','Make an apology.'),edge('dorm-pizza-no','No','Leave it alone.')],{kind:'join'})],
+ ['yes','no'].map(word=>outsideNode(`dorm-pizza-${word}`,'Jules reacts to the advice.',[edge('dorm-laundry',null,'Dev has one more question.')],{kind:'approach'})),
+ [outsideNode('dorm-laundry','Will Dev’s laundry come back?',[edge('dorm-laundry-yes','Yes','There is still hope.'),edge('dorm-laundry-no','No','It may be gone.')],{kind:'join'})],
+ ['yes','no'].map(word=>outsideNode(`dorm-laundry-${word}`,'End of beat one. No later scenes yet.',[],{kind:'end'})),
 ];
 
 export function collectDungeonMap(){
@@ -87,7 +108,9 @@ export function validateTree(rows){
     }
   });
   for(const [id,{row,node}] of nodes)for(const e of node.edges){
-    if(nodes.get(e.to)?.row!==row+1||!e.description)throw Error(`Invalid edge from ${id}`);
+    const target=nodes.get(e.to);
+    const forward=target?.row===row+1||(e.joinEarly===true&&target?.node.kind==='join'&&target.row>row+1);
+    if(!forward||!e.description)throw Error(`Invalid edge from ${id}`);
     incoming.set(e.to,1+(incoming.get(e.to)||0));
   }
   for(const [id,{row}] of nodes)if(row&&!incoming.has(id))throw Error(`Unreachable node ${id}`);

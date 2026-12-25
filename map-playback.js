@@ -1,6 +1,6 @@
 import {Receiver} from './receiver.js';
 import {speechFeedback} from './playback-feedback.js';
-import {jumpMap,mapOptions,mapScene,startMap} from './map-playback-model.js';
+import {jumpMap,mapOptions,mapScene,mapVoiceChoice,mapVoiceWords,startMap} from './map-playback-model.js';
 export function mountMapPlayback(kind, host, display, cards, wires){
  host.innerHTML=`<div class="map-controls-setup"><h2>Play this tree</h2><p>Set up or tap when safely stopped, or let a passenger handle the controls. Tree runs start fresh and do not change your story save.</p>
  <div class="map-setup-row"><label>Voice receiver<select id="map-engine"><option value="local">Local word model</option><option value="browser">Browser speech service</option><option value="device">Browser on-device (experimental)</option></select></label><button id="map-prepare" type="button">Prepare receiver</button></div>
@@ -11,7 +11,7 @@ export function mountMapPlayback(kind, host, display, cards, wires){
  <div class="map-actions"><button id="map-skip" type="button" disabled>Skip Line</button><button id="map-current" type="button">Find scene in tree</button><button id="map-find-choices" type="button" hidden>Find choices</button><button id="map-stop" type="button">Stop</button></div>
  <label class="check map-jump"><input id="map-jump" type="checkbox"> Tap any node to jump</label></section>`;
  const $=id=>document.getElementById(id),panel=display.firstElementChild;
- let active=false,preparing=false,voiceReady=false,receiverStopping=false,session=0,turn=0,state=startMap(kind),visited=[],phase='',gate=0,finishAudio,timer,player,voiceStarting;
+ let active=false,preparing=false,voiceReady=false,receiverStopping=false,session=0,turn=0,state=startMap(kind),visited=[],phase='',gate=0,finishAudio,skipLine,timer,player,voiceStarting;
  new ResizeObserver(()=>display.parentElement.style.setProperty('--map-playing-height',`${Math.ceil(display.getBoundingClientRect().height)+12}px`)).observe(display);
  const feedback=speechFeedback(panel,$('map-heard'));
  const status=text=>{$('map-playing-status').textContent=text;};
@@ -38,7 +38,7 @@ export function mountMapPlayback(kind, host, display, cards, wires){
   }
   for(const wire of wires){const usable=wire.from===state.id&&choices.some(c=>c.next.id===wire.to);wire.path.classList.toggle('wire-available',usable);wire.label?.classList.toggle('edge-available',usable);}
  }
- function cancelAudio(release=false){const cancel=finishAudio;finishAudio=undefined;cancel?.(false);if(player){player.pause();if(release){player.removeAttribute('src');player.load();player=null;}}}
+ function cancelAudio(release=false){const cancel=finishAudio;finishAudio=undefined;skipLine=undefined;cancel?.(false);if(player){player.pause();if(release){player.removeAttribute('src');player.load();player=null;}}}
  function stop(text='Stopped. Start a new tree run when parked.',ended=false){
   active=false;++session;++turn;phase=ended?'end':'';clearTimeout(timer);receiver.closeWindow();cancelAudio(true);if(!ended)feedback.clear();
   const needsStop=receiver.active;receiverStopping=needsStop;$('map-jump').checked=false;status(text);render();
@@ -50,10 +50,17 @@ export function mountMapPlayback(kind, host, display, cards, wires){
   preparing=true;render();try{await receiver.prepare($('map-engine').value);}catch(error){setupStatus(error.message);}finally{preparing=false;render();}
  });
  $('map-engine').onchange=()=>{receiver.invalidate();setupStatus('Prepare the selected receiver.');};
- function playClip(src){
+ function playClip(src,lineStarts=[]){
   const a=player ||= new Audio();a.src=src;a.preload='auto';
   return new Promise((resolve,reject)=>{
-   const done=(ok,error)=>{a.onended=null;a.onerror=null;if(finishAudio===done)finishAudio=undefined;if(error)reject(error);else resolve(ok);};
+   let seekTarget=0;
+   const done=(ok,error)=>{a.onended=null;a.onerror=null;if(finishAudio===done){finishAudio=undefined;skipLine=undefined;}if(error)reject(error);else resolve(ok);};
+   skipLine=()=>{
+    if(lineStarts.length&&(!Number.isFinite(a.currentTime)||a.readyState<1))return;
+    const next=lineStarts.find(n=>n>Math.max(a.currentTime||0,seekTarget)+.015);
+    if(next!==undefined){a.currentTime=next;seekTarget=next;return;}
+    a.pause();done(true);render();
+   };
    finishAudio=done;a.onended=()=>done(true);a.onerror=()=>done(false,Error('Audio could not load. No answer was chosen.'));
    Promise.resolve(a.play()).catch(()=>{if(finishAudio===done)done(false,Error('Audio playback was blocked. Restart while parked.'));});
   });
@@ -61,20 +68,36 @@ export function mountMapPlayback(kind, host, display, cards, wires){
  async function playback(setupVoice=false){
   const currentSession=session,currentTurn=++turn;clearTimeout(timer);receiver.closeWindow();cancelAudio();phase='playing';
   const scene=mapScene(kind,state);$('map-playing-title').textContent=scene.title;$('map-caption').textContent=[scene.notice,scene.caption].filter(Boolean).join('\n');$('map-caption').hidden=false;
-  status(scene.clip?'Playing. Answers open when this line finishes.':scene.notice||'Read this story beat.');
+  status((scene.leadIn||scene.clip)?'Playing. Answers open when this line finishes.':scene.notice||'Read this story beat.');
   try{
-   const playing=scene.clip?playClip(scene.clip):Promise.resolve(true);
+   const valid=()=>active&&session===currentSession&&currentTurn===turn;
+   const playing=(async()=>{
+    if(scene.leadIn){
+     $('map-caption').textContent=scene.leadIn.caption;
+     if(!await playClip(scene.leadIn.clip)||!valid())return false;
+     $('map-caption').textContent=[scene.notice,scene.caption].filter(Boolean).join('\n');
+    }
+    for(const clip of [scene.clip,...(scene.extraClips??[])].filter(Boolean)){
+     if(!valid())return false;
+     const playback=playClip(clip,clip===scene.clip?scene.lineStarts:[]);render();
+     if(!await playback)return false;
+    }
+    return true;
+   })();
    if(setupVoice)voiceStarting=receiver.start($('map-engine').value).catch(()=>{if(active&&session===currentSession){voiceReady=false;setupStatus('Voice did not start. Tap choices are still available.');}});
    render();
    timer=setTimeout(()=>{if(active&&session===currentSession&&currentTurn===turn)stop('Audio or voice setup stalled. No answer was chosen.');},40000);
    const [,played]=await Promise.all([voiceStarting,playing]);
    if(!active||session!==currentSession||currentTurn!==turn||!played)return;
    clearTimeout(timer);const available=options();
-   if(!available.length){stop('Reached the end of this route.',true);return;}
+   if(!available.length){stop(scene.endStatus||'Reached the end of this route.',true);return;}
+   if(scene.autoContinue&&available.length===1&&available[0].word==='continue'){
+    state=available[0].next;visited.push(state);void playback();find();return;
+   }
    phase='choice';const words=available.map(c=>c.word).filter(word=>word!=='continue');
-   status(!words.length?'Tap Continue on the next node.':`${scene.question?scene.question+' ':''}${voiceReady?`Say ${words.join(' or ')}, or tap a highlighted branch.`:'Tap a highlighted branch.'}`);render();
+   status(!words.length?'Tap Continue on the next node.':`${scene.question?scene.question+' ':''}${voiceReady?`Say ${words.length===10?'one digit':words.join(' or ')}, or tap a highlighted branch.`:'Tap a highlighted branch.'}`);render();
    if(voiceReady&&words.length){
-    receiver.setAllowed(words);gate=performance.now()+450;receiver.listenWindow();
+    receiver.setAllowed(mapVoiceWords(kind,state));gate=performance.now()+450;receiver.listenWindow();
     timer=setTimeout(()=>{receiver.closeWindow();status('Voice window closed. Tap a highlighted branch to keep playing.');},12000);
    }
   }catch(error){if(active&&session===currentSession&&currentTurn===turn)stop(error.message);}
@@ -87,7 +110,7 @@ export function mountMapPlayback(kind, host, display, cards, wires){
  }
  function choose(word,via){
   if(!active||phase!=='choice'||document.hidden)return;
-  const selected=options().find(c=>c.word===word);if(!selected)return;
+  const selected=via==='voice'?mapVoiceChoice(kind,state,word):options().find(c=>c.word===word);if(!selected)return;
   if(via==='voice')feedback.heard(word);
   state=selected.next;visited.push(state);void playback();find();
  }
@@ -105,7 +128,7 @@ export function mountMapPlayback(kind, host, display, cards, wires){
  }
  $('map-start-hybrid').onclick=foregroundAction(()=>start(true));$('map-start-taps').onclick=foregroundAction(()=>start(false));
  $('map-current').onclick=find;$('map-find-choices').onclick=()=>{const button=cards.get(options()[0]?.next.id)?.querySelector('.map-choice');if(button){button.closest('article').scrollIntoView({block:'nearest'});button.focus({preventScroll:true});}};$('map-jump').onchange=render;$('map-stop').onclick=()=>stop();
- $('map-skip').onclick=foregroundAction(()=>{if(active&&finishAudio){player.pause();finishAudio(true);render();}});
+ $('map-skip').onclick=foregroundAction(()=>{if(active)skipLine?.();});
  const interrupt=()=>{if(preparing||receiver.prepared)receiver.invalidate();if(active)stop('Paused. Restart this tree while parked.');};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});window.addEventListener('pagehide',interrupt);
  return {hide(){interrupt();panel.hidden=true;},show(){if(active||phase==='end')panel.hidden=false;}};

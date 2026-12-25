@@ -12,3 +12,7 @@ body[data-story=dungeon] #cypherVoiceField{display:none}
 body[data-hybrid=true]:not([data-story=dungeon]) .player>label,body[data-hybrid=true]:not([data-story=dungeon]) #storySummary,body[data-hybrid=true] #start,body[data-hybrid=true] #hybrid,body[data-hybrid=true] #lab{display:none}body[data-hybrid=true]:not([data-story=dungeon]) .signal{height:45px;margin:9px 0}body[data-hybrid=true]:not([data-story=dungeon]) #hint{margin-bottom:0}body[data-hybrid=true]:not([data-story=dungeon]) .player>.actions{margin-top:12px}
 #launch-setup{border:1px solid #435b70;border-radius:12px;background:#162437;padding:10px 13px;margin:13px 0 10px}#launcher-help,#launcher-error{font-size:.82rem;line-height:1.45;margin:4px 0 0}#launcher-error{color:#ffc9ae}
 body[data-active=false] .player>.signal{height:44px;margin:9px 0}body[data-active=false] #caption{min-height:0;margin-bottom:8px}body[data-active=false] #stop{display:none}
+
+body[data-story=outside][data-active=true] #caption{max-height:clamp(9rem,25svh,16rem);overflow:auto;overscroll-behavior:contain;padding-inline-end:8px}
+
+#outside-numbers:not([hidden]){display:flex;flex-wrap:wrap;gap:8px}#outside-numbers button{flex:0 0 44px;min-width:44px;margin:0;padding:8px}
