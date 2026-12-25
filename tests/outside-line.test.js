@@ -42,7 +42,7 @@ test('the existing word check retries once and refusal still ends without a vote
 test('unsupported input and silence never advance a scene',()=>{
  const state=runOld('no','yes');
  for(const input of [undefined,'','left','yes no','continue','one'])assert.equal(nextState(state,input),state);
- assert.equal(recordedScenes.length,39);assert.equal(new Set(recordedScenes).size,recordedScenes.length);
+ assert.equal(recordedScenes.length,60);assert.equal(new Set(recordedScenes).size,recordedScenes.length);
 });
 
 test('all three microwave numbers play the same conversation and end at their own payoff',()=>{
@@ -68,7 +68,7 @@ test('control room code originates in the run, cleaner digits come only from the
  assert.equal(state.scene,'control-done');assert.match(outsideBeat(state).lines[0][1],/seven numbers. Thank you/);assert.deepEqual(state.lotteryDigits,[0,0,2,2,9,4,0]);assert.equal(state.code,'2704');
  const other=startOutside('1092');assert.deepEqual(other.lotteryDigits,[]);assert.notEqual(other.code,state.code);
 });
-test('dorm gives three yes/no turns, then stops without later beats',()=>{
+test('dorm gives three first-beat turns before the line returns to the kitchen',()=>{
  for(const word of ['yes','no']){
   let state={...startOutside('9000'),scene:'dorm-start'};
   for(const question of ['dorm-start','dorm-pizza','dorm-laundry']){
@@ -77,10 +77,30 @@ test('dorm gives three yes/no turns, then stops without later beats',()=>{
    assert.ok(state.scene.endsWith(word));
    if(question!=='dorm-laundry')state=nextState(state,'continue');
   }
-  assert.equal(outsideBeat(state).playtestEnd,true);assert.equal(nextState(state,'continue'),state);
+  assert.equal(outsideBeat(state).playtestEnd,undefined);assert.equal(nextState(state,'continue').scene,'kitchen-letters');
  }
 });
 
+test('all 64 second-beat answer combinations rejoin without guessing an admission or changing the ticket',()=>{
+ const prompts=['kitchen-letters','kitchen-guess','control-simple','control-sentience','dorm-socks','dorm-crush'];
+ const answers=['kitchen-open','kitchen-guess','control-biology','control-sentience','dorm-socks','dorm-crush'];
+ const ticket=[2,4,4,8,0,7,2];
+ for(let pattern=0;pattern<64;pattern++){
+  let state={...startOutside('4418'),scene:'kitchen-letters',lotteryDigits:ticket};
+  for(const [i,id] of prompts.entries()){
+   assert.equal(state.scene,id);assert.ok(outsideBeat(state).question);
+   assert.deepEqual(outsideCheckpoint(state).lotteryDigits,ticket);
+   for(const invalid of ['continue','one','yes no',undefined,''])assert.equal(nextState(state,invalid),state);
+   const word=pattern&(1<<i)?'yes':'no';
+   state=nextState(state,word);assert.equal(state.scene,`${answers[i]}-${word}`);
+   if(id==='dorm-crush')assert.match(outsideBeat(state).lines[0][1],/But, yeah/);
+   state=nextState(state,'continue');
+   if(i===1||i===3){assert.ok(outsideBeat(state).lines[0]);state=nextState(state,'continue');}
+  }
+  assert.equal(state.scene,'dorm-wrap');assert.equal(outsideBeat(state).playtestEnd,true);
+  assert.equal(nextState(state,'yes'),state);assert.deepEqual(state.lotteryDigits,ticket);assert.equal(state.code,'4418');
+ }
+});
 test('numbers above three retry the kitchen question without selecting a duration',()=>{
  const prompt=run(...heard);
  const tried=nextState(nextState(prompt,'four'),'long-number');
@@ -93,11 +113,11 @@ test('the opening has its own start chime and only setting changes have the disc
  const initial=startOutside('1234');
  assert.match(outsideBeat(initial).leadIn.clip,/line-start\.mp3$/);
  let state=initial;const transitions=[];
- for(const word of ['no','yes','continue','one','continue','continue','continue','continue','continue',...Array(7).fill('zero'),'continue','yes','continue','no','continue','yes']){
+ for(const word of ['no','yes','continue','one','continue','continue','continue','continue','continue',...Array(7).fill('zero'),'continue','yes','continue','no','continue','yes','continue','yes','continue','no','continue','continue','no','continue','yes','continue','continue']){
   state=nextState(state,word);
   if(outsideBeat(state).leadIn?.clip.endsWith('line-switch.mp3'))transitions.push(state.scene);
  }
- assert.deepEqual(transitions,['control-arrive','dorm-start']);
+ assert.deepEqual(transitions,['control-arrive','dorm-start','kitchen-letters','control-simple','dorm-socks']);
 });
 
 test('Outside Line checkpoints preserve story choices but reject invalid or unrelated stored state',()=>{

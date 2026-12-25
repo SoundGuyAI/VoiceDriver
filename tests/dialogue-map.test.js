@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { outsideRows,dungeonRows,collectDungeonMap,validateTree } from '../story-tree-data.js';
 test('outside connected tree represents the retry loop and three microwave payoffs',()=>{
-  const t=validateTree(outsideRows);assert.equal(t.size,27);
+  const t=validateTree(outsideRows);assert.equal(t.size,48);
   for(const [from,to] of [['hear','retry-setting'],['retry-setting','retry-mic'],['retry-mic','retry-one'],['retry-one','retry-loop']]){
    assert.deepEqual(t.get(from).node.edges.map(e=>e.to),['connected',to]);
   }
@@ -14,6 +14,20 @@ test('outside connected tree represents the retry loop and three microwave payof
    assert.deepEqual(t.get(`wait-${word}`).node.edges.map(e=>e.to),[`microwave-${result}`]);
    assert.deepEqual(t.get(`microwave-${result}`).node.edges.map(e=>e.to),['control-arrive']);
   }
+});
+test('beat two returns to all three settings; opposite answers rejoin their shared scene',()=>{
+ const tree=validateTree(outsideRows);const out=id=>tree.get(id).node.edges.map(x=>x.to);
+ for(const word of ['yes','no'])assert.deepEqual(out(`dorm-laundry-${word}`),['kitchen-letters']);
+ for(const [question,stem,after] of [
+  ['kitchen-letters','kitchen-open','kitchen-guess'],['kitchen-guess','kitchen-guess','kitchen-wrap'],
+  ['control-simple','control-biology','control-sentience'],['control-sentience','control-sentience','control-wrap'],
+  ['dorm-socks','dorm-socks','dorm-crush'],['dorm-crush','dorm-crush','dorm-wrap'],
+ ]){
+  assert.deepEqual(out(question),[`${stem}-yes`,`${stem}-no`]);
+  for(const word of ['yes','no'])assert.deepEqual(out(`${stem}-${word}`),[after]);
+ }
+ assert.deepEqual(out('kitchen-wrap'),['control-simple']);assert.deepEqual(out('control-wrap'),['dorm-socks']);
+ assert.deepEqual(out('dorm-wrap'),[]);assert.ok(Math.max(...outsideRows.map(row=>row.length))<=3);
 });
 test('dungeon connected tree covers all live state variants, commanded forks and endings',()=>{
  const tree=validateTree(dungeonRows);const engine=collectDungeonMap();assert.equal(engine.states,131);
