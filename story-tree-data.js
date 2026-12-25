@@ -1,3 +1,4 @@
+import {beatTwoRoutes} from './outside-beat-two.js';
 import { episode, initialState, nextState } from './outside-line.js';
 import { hearingRetries } from './outside-opening.js';
 import { dungeonAnswer, dungeonClip, dungeonView, startDungeon } from './dungeon.js';
@@ -6,6 +7,7 @@ const edge=(to,label,description)=>({to,label,description});
 const node=(id,title,summary,edges=[],options={})=>({id,title,summary,edges,...options});
 const episodeLines=id=>{const scene=episode[id];return [...(scene.cue?[`Scene direction: ${scene.cue}`]:[]),...scene.lines.map(([who,line])=>`${who}: ${line}`)];};
 const outsideNode=(id,summary,edges,options={})=>node(id,episode[id].title,summary,edges,{lines:[{lines:episodeLines(id)}],...options});
+const beatTwoNode=(id,summary,kind)=>outsideNode(id,summary,Object.entries(beatTwoRoutes[id]??{}).map(([word,to])=>edge(to,{yes:'Yes',no:'No',continue:null}[word],word==='continue'?'Continue the scene.':episode[to].title)),{kind});
 const connected=nextState(initialState,'yes');const microwave=nextState(connected,'continue');
 const go=(state,word,label,description)=>edge(nextState(state,word).scene,label,description);
 const retrySetting=nextState(initialState,'no');const retryMic=nextState(retrySetting,'no');const retryOne=nextState(retryMic,'no');
@@ -40,7 +42,22 @@ export const outsideRows=[
  [outsideNode('dorm-pizza','Should Jules apologize to the pizza place?',[edge('dorm-pizza-yes','Yes','Make an apology.'),edge('dorm-pizza-no','No','Leave it alone.')],{kind:'join'})],
  ['yes','no'].map(word=>outsideNode(`dorm-pizza-${word}`,'Jules reacts to the advice.',[edge('dorm-laundry',null,'Dev has one more question.')],{kind:'approach'})),
  [outsideNode('dorm-laundry','Will Dev’s laundry come back?',[edge('dorm-laundry-yes','Yes','There is still hope.'),edge('dorm-laundry-no','No','It may be gone.')],{kind:'join'})],
- ['yes','no'].map(word=>outsideNode(`dorm-laundry-${word}`,'End of beat one. No later scenes yet.',[],{kind:'end'})),
+ ['yes','no'].map(word=>beatTwoNode(`dorm-laundry-${word}`,'Jules reacts before the line returns to the kitchen.','approach')),
+ [beatTwoNode('kitchen-letters','Nico wants Mira to open the letters. Mira is afraid to find out.','join')],
+ ['yes','no'].map(word=>beatTwoNode(`kitchen-open-${word}`,'Mira reacts to the advice.','approach')),
+ [beatTwoNode('kitchen-guess','Mira asks the assistant to guess whether she got in.','join')],
+ ['yes','no'].map(word=>beatTwoNode(`kitchen-guess-${word}`,'The assistant’s answer is only a guess.','approach')),
+ [beatTwoNode('kitchen-wrap','Mira wants Nico to stay with her.','join')],
+ [beatTwoNode('control-simple','Grant presses Eli on why a simple assistant is better.')],
+ ['yes','no'].map(word=>beatTwoNode(`control-biology-${word}`,'Grant reacts to the assistant’s claim.','approach')),
+ [beatTwoNode('control-sentience','Grant asks the assistant if it is sentient.','join')],
+ ['yes','no'].map(word=>beatTwoNode(`control-sentience-${word}`,'Eli reacts to the answer.','approach')),
+ [beatTwoNode('control-wrap','Grant leaves the line open.','join')],
+ [beatTwoNode('dorm-socks','Dev asks the assistant about two missing socks.')],
+ ['yes','no'].map(word=>beatTwoNode(`dorm-socks-${word}`,'Jules follows the joke.','approach')),
+ [beatTwoNode('dorm-crush','Jules asks a personal question.','join')],
+ ['yes','no'].map(word=>beatTwoNode(`dorm-crush-${word}`,'Dev answers for himself.','approach')),
+ [beatTwoNode('dorm-wrap','Jules would rather hear it without the phone.','join-end')],
 ];
 
 export function collectDungeonMap(){

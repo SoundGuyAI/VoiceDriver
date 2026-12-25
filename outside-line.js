@@ -1,3 +1,5 @@
+import {beatTwo,beatTwoRoutes,beatTwoSettings} from './outside-beat-two.js';
+import {beatTwoLineStarts} from './outside-beat-two-timing.js';
 import {beatOne,beatOneLineStarts,digitWords,freshGameCode,grantCodeRead} from './outside-beat-one.js';
 import { microwave, microwaveChoices, microwaveVoiceChoices, microwaveLineStarts, microwaveResult } from './outside-microwave.js';
 import { hearingRetries, hearingRetry, hearingScenes, opening, openingRecordings, outsideLineStarts } from './outside-opening.js';
@@ -14,6 +16,7 @@ export const episode = {
   ...opening,
   ...microwave,
   ...beatOne,
+  ...beatTwo,
   'retry-loop':{...hearingRetries['retry-closer'],title:'Keep trying',act:'01 · Hearing retries'},
   name:{title:'The other end',act:'02 · Word check',lines:[['Mira',"Where we live, the same system picks our shifts and who gets a room. The relay won’t let us tell you when or where this is. It barely has enough power to hear two words back. Quick check: did we say your name? Yes or no."]],question:'Did they say your name?'},
   help:{title:'One decision',act:'03 · Consent',lines:[['Nico',"We picked somebody the system doesn’t know. That’s you. We’re trying to make one decision without it tonight. Will you help us? Yes or no."]],question:'Will you help?'},
@@ -37,6 +40,10 @@ export function nextState(state, choice) {
       return next('retry-loop',{retryStep});
     }
     return state;
+  }
+  if(Object.hasOwn(beatTwoRoutes,state.scene)){
+    const branches=beatTwoRoutes[state.scene];
+    return Object.hasOwn(branches,choice)?next(branches[choice]):state;
   }
   switch(state.scene){
     case 'connected': if(choice==='continue')return next('microwave'); break;
@@ -74,20 +81,20 @@ export function resultFor(outcome){
   return outcome==='open'?'The neighbor has a seat and a vote. The building recorded Nico reopening the room.':outcome==='closed'?'The room stays off the building log. The neighbor was heard but couldn’t vote.':null;
 }
 
-export const recordedScenes = Object.freeze([...openingRecordings,...Object.keys(microwave),...Object.keys(beatOne),'name','help','door','open','closed','ballot','leave']);
+export const recordedScenes = Object.freeze([...openingRecordings,...Object.keys(microwave),...Object.keys(beatOne),...Object.keys(beatTwo),'name','help','door','open','closed','ballot','leave']);
 export const outsideAudioPath=scene=>recordedScenes.includes(scene)?`./audio/outside-line/${scene==='hear'?'opening-hear':scene}.mp3`:null;
 
 function recordingKey(state){return state.scene==='retry-loop'?hearingRetry(state.retryStep):state.scene;}
 export function outsideBeat(state){
   const id=recordingKey(state);
   const beat=hearingRetries[id]??episode[id];
-  const result={...beat,clip:outsideAudioPath(id),lineStarts:outsideLineStarts[id]??microwaveLineStarts[id]??beatOneLineStarts[id]};
+  const result={...beat,clip:outsideAudioPath(id),lineStarts:outsideLineStarts[id]??microwaveLineStarts[id]??beatOneLineStarts[id]??beatTwoLineStarts[id]};
   if(id==='control-code'&&state.code){
     result.lines=[...beat.lines,['Grant',state.code.split('').join(' ')+'.']];
     result.extraClips=grantCodeRead(state.code);
   }
   if(id==='hear')result.leadIn={clip:'./audio/outside-line/line-start.mp3',caption:'[A startup chime. The line opens.]'};
-  if(id==='control-arrive'||id==='dorm-start')result.leadIn={clip:'./audio/outside-line/line-switch.mp3',caption:'[The line cuts with radio static and beeps. A rising chime signals the new connection.]'};
+  if(id==='control-arrive'||id==='dorm-start'||beatTwoSettings.includes(id))result.leadIn={clip:'./audio/outside-line/line-switch.mp3',caption:'[The line cuts with radio static and beeps. A rising chime signals the new connection.]'};
   if(Number.isInteger(state.echoDigit)&&(id==='control-lottery'||id==='control-done')){
     result.leadIn={clip:`./audio/outside-line/sam-digit-${state.echoDigit}.mp3`,caption:`Sam: ${state.echoDigit}.`};
   }
@@ -108,7 +115,7 @@ export const outsidePlaytestEnd = 'End of this playtest. Later beats are not inc
 export function outsideVoiceChoices(state){return ['microwave','microwave-too-long'].includes(state.scene)?microwaveVoiceChoices:outsideChoices(state);}
 
 export const outsideSaveKey='voicedriver.outside-line.save.v1';
-const liveScenes=new Set([...hearingScenes,'connected',...Object.keys(microwave),...Object.keys(beatOne)]);
+const liveScenes=new Set([...hearingScenes,'connected',...Object.keys(microwave),...Object.keys(beatOne),...Object.keys(beatTwo)]);
 export function outsideCheckpoint(state){
  if(!state||!liveScenes.has(state.scene)||typeof state.code!=='string'||!/^[1-9]\d{3}$/.test(state.code))return null;
  const {scene,code,lotteryDigits,retryStep,minutes,echoDigit,leadInPlayed}=state;

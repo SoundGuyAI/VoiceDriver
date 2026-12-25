@@ -83,3 +83,6 @@ toggle.addEventListener('click',()=>{
  const reveal=content.hidden;content.hidden=!reveal;toggle.setAttribute('aria-expanded',String(reveal));toggle.textContent=reveal?'Hide the tree':'Reveal the tree';
  if(reveal){playback?.show();requestAnimationFrame(connect);}else playback?.hide();
 });
+
+// Enable the gate only after its handler is attached.
+toggle.disabled=false;

@@ -49,7 +49,7 @@ New opening clips use a 300-3300 Hz voice band, compression, 12-bit radio textur
 
 ## Outside Line opening
 
-The call opens with Nico and Mira talking to each other before the first hearing check. Three explicit no answers take different troubleshooting paths. Yes always plays the same weak-connection exchange, then continues automatically to Episode 1's word check without repeating the hearing question. A fourth explicit no stops at a labeled playtest checkpoint, not a story ending. Silence, rejection, timeout, and interruptions still never select a branch.
+The call opens with Nico and Mira's hearing check. A No tries another way to connect; only an explicit Yes moves on. The playtest visits the kitchen, control room, and dorm twice. The second round revisits Mira's unopened letters, Grant and Eli's assistant, and Dev and Jules. Only explicit answers take a branch. Silence, rejection, timeout, and interruptions never choose for the player. The parked player can resume or reset an Outside Line run without affecting the other stories.
 
 The five new opening clips use the existing synthesized cast (Nico: Achird; Mira: Erinome). The later Episode 1 dialogue and recordings stay unchanged. The larger stakes, time period, player identity and reveal, and story outcome after every retry fails are not decided here.
 
