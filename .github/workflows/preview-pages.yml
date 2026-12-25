@@ -1070,6 +1070,422 @@ jobs:
           path.write_text(page.replace(marker, marker[:-6] + approved[0] + marker[-6:]))
           LINK_NOTICE
           (cd dist && sha256sum --quiet --strict -c ../published-root.sha256)
+      - name: Verify the existing Outside Line PR 3 preview is unchanged
+        shell: bash
+        run: |
+          cat > published-pr-3.sha256 <<'PR3_MANIFEST'
+          e9518f48822fb563b05c7bbc1fc0bda1d23190c73f4f8dc6e4dab0b408385d18  pr-3/assets/dialogue-map-CQMLBncv.js
+          fd8fd375452963c5401f35ab8fee93211f9ab37ef5a749991a4c9aafc3cc249c  pr-3/assets/dialogue-map-oEFpqLGd.css
+          728f1de9625cf553fd4fdca889cf7545be2c740ff6f023dbffa62f97ddbbf48d  pr-3/assets/dist-C6ozZMyL.js
+          5b9119bedc44f188f2783e0f9c4c591606d3629727555c3dd4584167b9b2e8ef  pr-3/assets/map-playback-fNjPNX44.js
+          384896f3b38b34de76a9ab6561b227e2c16d976f22beeba95151ee15132407f1  pr-3/assets/playback-feedback-Drr4Nv80.js
+          83f7dbabb818779f409a4ae9601e41cd859cc87b4420780326ecd9f8b46d93a9  pr-3/assets/player-1B4s09Vr.js
+          bec00cb5a2c754c565c491502635f8d9d4a8714149e0fc198781451b98e7bf8a  pr-3/assets/preload-helper-BTMOnmFe.css
+          aa959a6771976cd5c006d00c98a4a4502f8e3a7233cdaf2ec3c3b5333f88efa4  pr-3/assets/preload-helper-BcQ4CkE7.js
+          83dbdfd66a71b8c3d77729aaea8a92e7ebb75abd99b2114c169d7da616a14de5  pr-3/assets/seedrandom-CqdzNx4I.js
+          4224a1a6af168f7dc1992d69de8f54700529f286094e9581179bae816f8789b0  pr-3/assets/speech-commands.esm-bz01ixn3.js
+          4e0d8ef19206204a07d37502b6bf17f87c1cc3ceab05323678c26cef3da642b5  pr-3/audio/dungeon/ancestry.mp3
+          c779e7bfe7fdd71487869bac1e6501ca969bf2afc216662bbe0bce4e7c3c8744  pr-3/audio/dungeon/ending-carry.mp3
+          87a300aa54e9e44b934dac2d337d4fd2c63f7b448f360da7dee4b1a53236c3be  pr-3/audio/dungeon/ending-leave.mp3
+          c9129ecf4e1d5ec03e8a1166e681f470f6f8a72dfd43e361c29e72081b99f6d1  pr-3/audio/dungeon/foyer.mp3
+          4e55194dcc6fd40535ad77b4d67d2722056ce699b2963648b47e73b3b91b10ed  pr-3/audio/dungeon/inspect.mp3
+          e11593d97bde75e91528bfcaede7ba9220c333eddc40efb4edf4254c66b7f97c  pr-3/audio/dungeon/junction.mp3
+          27d325699690f9da8c5877ceb00d5f0907ddb3b3a2a5baaec3f2f11ccab439d6  pr-3/audio/dungeon/lantern-door-opened.mp3
+          090fe8d4a362aa7eaad61928b1af3e2654057c3f826ea67edd8fdcde49e8a03c  pr-3/audio/dungeon/lantern-dry-steps.mp3
+          7c44691ee1ef9301bcd5e4066aca8b6855a5f1b0b11aec2a9cba060a751cb6df  pr-3/audio/dungeon/lantern-sluice-cleared.mp3
+          72c6a91b8523cd4fa22e2a88ce22037c6b766a01ac32995ca3aca1b62d7db654  pr-3/audio/dungeon/narrator-identity/ancestry.mp3
+          c77562383294dabfc526059bc2a879907df70546dd00b7e4f203520db78cf06b  pr-3/audio/dungeon/narrator-identity/role.mp3
+          4c841c495a4feed57ef1b66b7c249fb7db36e6f0645e9aa1b520fe1b193e9013  pr-3/audio/dungeon/narrator-v2/ancestry.mp3
+          1dec3850f18e981ff65d55f8393c65810f03ebbe7d16e6a04e004c612237dc85  pr-3/audio/dungeon/narrator-v2/ending-carry.mp3
+          1d98e75e7ebb36776d8b678345d55184d4bf5d80a058419e81011a35e487c3d3  pr-3/audio/dungeon/narrator-v2/ending-leave.mp3
+          15c0a046e5e1cefc0c43b198cc421bfb25bf71486bc34ae923f0d8464ac32d01  pr-3/audio/dungeon/narrator-v2/foyer.mp3
+          bbb1a331970c7e9f3de8cf3abad30df318b0f7a612dbd7e3fd1d96123e50d6dd  pr-3/audio/dungeon/narrator-v2/junction.mp3
+          8fb36f01105c7a3aa464c811686ebf5fa81fc82383151ac6fde6a123e36692b5  pr-3/audio/dungeon/narrator-v2/lantern-door-opened.mp3
+          57098b65e515595338f2a3e005efded736c7feef810c73f48363bef0b426ecc9  pr-3/audio/dungeon/narrator-v2/lantern-dry-steps.mp3
+          b8e813129c74d5d942ad54ed7db1e54f2ffbe4b5de043e322e7140ed655ab4d5  pr-3/audio/dungeon/narrator-v2/lantern-sluice-cleared.mp3
+          1eaa7303d863f629d4d95cb8f19ec1b870380d167378b96eb97d8cdba55d9e28  pr-3/audio/dungeon/narrator-v2/role.mp3
+          fca1ecabbbef4161538975a6039b28cbbb7d040a67aa923db301add94a9b6155  pr-3/audio/dungeon/narrator-v2/sluice-dial.mp3
+          c2031ea68580fecb96ca93f8088f0ad74112d39a0a549e4bfa2865f9b5764347  pr-3/audio/dungeon/narrator-v2/sluice-unmarked.mp3
+          1a0da0e7db6b8481620e91a82619a4378c1ed829f2f502d6998be141d50831d8  pr-3/audio/dungeon/narrator-v2/stair-staff.mp3
+          ec3f25c669cb7feb4acb8936afaa192b1d60ba8e1ca45e7c3300ff8082c688ca  pr-3/audio/dungeon/narrator-v2/stair-token.mp3
+          5f1ef4ad22fcd705dddd7e5db2fd0cbf2c71f5c01de55608eb97b600157a54e1  pr-3/audio/dungeon/narrator-v2/stair-wand.mp3
+          d2161f330286ab25ff9392fdd60ace92f2fb405f9a81a0d87e08443c0471ee55  pr-3/audio/dungeon/role.mp3
+          2abb04b127d68ff6a19e5e3de0db27179a55a4c4b3ff4a0dcb22faefdc7967af  pr-3/audio/dungeon/sluice-dial.mp3
+          237f5d208f61e9e5dbe49187cbd52427c38b345b6648d11a1a6e93149df73baa  pr-3/audio/dungeon/sluice-unmarked.mp3
+          97766ea4ecb1a2334455796efb76bbcce1248c9483e97e7c5fd361ac449eb418  pr-3/audio/dungeon/stair-staff.mp3
+          a946d942096c5bf945fe4254a63eb43dbe834d1548179d5f9486bbc36b7c2783  pr-3/audio/dungeon/stair-token.mp3
+          1c77ae379183555aaac0b0ed5028adf28eef15f8fe66d9a242d876d5f58bdf07  pr-3/audio/dungeon/stair-wand.mp3
+          cf1b1e547b6ae646ac5d7edd29c526197dfabb3dbe3167395d8117ec14e4e9e6  pr-3/audio/female/end.mp3
+          091a06efcb79d9be0173cd68c3b3c4b9732565da389a1d7b838b3f0a64c3e3dc  pr-3/audio/female/intro.mp3
+          09c96b3abb7d773f6f9f25a635548b0e9d9e7b6ad951d94f69197abcd3e718ce  pr-3/audio/female/q2-no.mp3
+          a497f48d757bb9ac46bdbb95bb3b23f4c7bad54c58e4e34578ba833ea6bbde44  pr-3/audio/female/q2-yes.mp3
+          c01c88209f05352c151ae8663b5b9f821821daf94ebaffa1fc474c53f1cb8d88  pr-3/audio/female/q2.mp3
+          5805486f29feb0f2aaa982fcf1a4420d229c7538ee5ef345ec25cc2033168636  pr-3/audio/female/q3-no.mp3
+          57033b44842e1f9e8e13420ee85f014ab15a234bf735bdab9ad98a42734f6092  pr-3/audio/female/q3-yes.mp3
+          efaa3a8189bb7b40887de4b6b3355d33cf1921ec69defd4e17ce0528fe47b3bd  pr-3/audio/female/q3.mp3
+          69894f87ba0821eaa04bb3de03f47dba2477d50cad8bb82aa0220058c736a678  pr-3/audio/female/retry.mp3
+          69fbed198818ea0854b7ee8d5eddf6685ba057af5522be64918955a375365c6c  pr-3/audio/male/end.mp3
+          52eabf85ad7a3cf4eb06ba0a29195d82613bbb9c7e7a571bc3bdd3fe7d73f2e3  pr-3/audio/male/intro.mp3
+          fbcdbbdd2f1494f3d03542a73b11798770ab360dc5127ad28de1edbd6589239a  pr-3/audio/male/q2-no.mp3
+          d9e232bfa5b9edf2babd304f4075743d6a89a4ebbf921ba7028e045cad66198f  pr-3/audio/male/q2-yes.mp3
+          19c241b273a11f69ab5578658e632526e6b053e9fd5ea440672eaa0870fa5874  pr-3/audio/male/q2.mp3
+          7a9c4ca09efa8dd31e600f58f10be2b3deb2472c574a7a86988bcbd2a8ea0812  pr-3/audio/male/q3-no.mp3
+          0feeb1a3e40d8de1fb1063318c7e670f3b8e074a40761c4a0a2213521f0d412e  pr-3/audio/male/q3-yes.mp3
+          874281e336be38491da5514ca408367d5e56ecb1d4c32057b0598887b80341d8  pr-3/audio/male/q3.mp3
+          f95738e86c40bd2a737b2c4ba238c4d753827c7a7a0b01f9ba27fa46fd36dc37  pr-3/audio/male/retry.mp3
+          a813aeddc938c37d6f703f6f63fa6230d44b6310889bfadd2ca630ae943a3099  pr-3/audio/outside-line/ballot.mp3
+          8bb24b414c0a0e9490e1720b49d3331c631179fd3f0ad44a260a0c033a864c0a  pr-3/audio/outside-line/closed.mp3
+          f89b8ffd6a74a3f42ef1edecc5091598a467361ce52378136a6c30ad1c16a5e9  pr-3/audio/outside-line/connected.mp3
+          031fb8849c682eeb03981af3a9e0a73d414dec25ed4e3bbefa086346c4133a05  pr-3/audio/outside-line/control-app.mp3
+          586c8d672dc34db3473b5731c8d5cef8809d716ef06bef668914633278092fcc  pr-3/audio/outside-line/control-arrive.mp3
+          85e94b25444c5967342d85283550ae24f27da3755b342a263d7258e359224ad1  pr-3/audio/outside-line/control-code.mp3
+          dd08faa51ef9797df67f58dda5e58be7b5a0f5ca00781bb31cdedd96d4ccdfe7  pr-3/audio/outside-line/control-digit-0-v01.mp3
+          7c03ab83fb5f4c61f8fc4fe679fa2adf84ddb5ea395f3b8e022711aa2933b047  pr-3/audio/outside-line/control-digit-0-v02.mp3
+          2f6fce19da39af684157fc0ecfc3520532016e4a20d995a7f4eb89ad575ae2e7  pr-3/audio/outside-line/control-digit-0-v03.mp3
+          1a955a19dc96a576f2f08e1dab8356a3559c7b133e3306656751652a8ffaa073  pr-3/audio/outside-line/control-digit-0-v04.mp3
+          6034c23d2759c85f5cc1da906366b9a5f8c6255024848ac4905902a21342a402  pr-3/audio/outside-line/control-digit-0-v05.mp3
+          821cb1b8c2c7d61dc2de659c93584def8abbe16c9372ccbc36a4ea3f87561eb1  pr-3/audio/outside-line/control-digit-0-v06.mp3
+          c0d0a1bb79fff7057b9e0fd1870a3b057629dc8de0e90a7b68c6619e2888e2ee  pr-3/audio/outside-line/control-digit-0-v07.mp3
+          6e0e48a098fb10a8c8ba385707eb094f2250ada948fb2875e4ca14caf65b29e8  pr-3/audio/outside-line/control-digit-0-v08.mp3
+          986e625a16a7d1b2096bb6f2410b7c3d3fcb47728752e14036daf3b2e4224816  pr-3/audio/outside-line/control-digit-0-v09.mp3
+          cfecf68a060076f21d75201872df3b74278fb207cc0cfbec9b98c0e5909bc282  pr-3/audio/outside-line/control-digit-0-v10.mp3
+          c7ad14da75bd9dcb872f6fa2d8d67cbb07bf4af221dd42faf876e14bb81152c6  pr-3/audio/outside-line/control-digit-0.mp3
+          387edcfb5fc4ccd54818d95096dcc4e4c418cc446a910ebf2ae4beb5fc6e7815  pr-3/audio/outside-line/control-digit-1-v01.mp3
+          5f1c602ae0e55f895ef8c10869005c9f1a4a935f099a5fbb50322b102375ce74  pr-3/audio/outside-line/control-digit-1-v02.mp3
+          c629db1fd76cb949e9d3cb58ce2efbb406cc58b8b983ff2db5fc492e5c63b315  pr-3/audio/outside-line/control-digit-1-v03.mp3
+          b11d57fd325fd144611d82b998ec9f20a1978caef3f5fa8ced5ce8b34502139a  pr-3/audio/outside-line/control-digit-1-v04.mp3
+          dd799ab484ad3862f0a62372fda6cbc442a689acd0bdc74bcc4a6be08c4025f1  pr-3/audio/outside-line/control-digit-1-v05.mp3
+          e9ef0316bb73454af2712aae13caa3d821c03b5de2ef77fe69b5f349f56c9306  pr-3/audio/outside-line/control-digit-1-v06.mp3
+          cf7d4c6c6c77c45db0712f7081143401442cd8c64e35a45e7c20a27ad9a88fb9  pr-3/audio/outside-line/control-digit-1-v07.mp3
+          d8e95031366a04f0ebe5b0e1f20388b19e2ec7b6f07097708026aec076df575e  pr-3/audio/outside-line/control-digit-1-v08.mp3
+          de78595773b0bb3d1976ce9eb51a610b0b8388857bd8748052d27c879d8911b8  pr-3/audio/outside-line/control-digit-1-v09.mp3
+          732df4f5b02021f676bcc5ba84e78baeec6eb05228336471e3d6e506bac8c7a3  pr-3/audio/outside-line/control-digit-1-v10.mp3
+          3bee11e6ef5860d4ebd4729bbcb746a42b58fa0e32011e395c039388b7d39d2a  pr-3/audio/outside-line/control-digit-1.mp3
+          29dffd696ca5809a9da8280918f646b8fafc3af5abe56f301cd037fa0e5b4b5e  pr-3/audio/outside-line/control-digit-2-v01.mp3
+          2e06d2a9544b8b332d515c093fafa2a99d2e4a750e8baac6379d3017cd397220  pr-3/audio/outside-line/control-digit-2-v02.mp3
+          31b3c4a0beeb02e4f8234022683bdc408f62dff9c3de431c93861818d911f661  pr-3/audio/outside-line/control-digit-2-v03.mp3
+          d971fac6ad47ff00064e99abacaafbdbbbaf2222d319391a1c99bd31a2ede195  pr-3/audio/outside-line/control-digit-2-v04.mp3
+          704614cfcb37aed15d42d9a208808457e0b52a02bb5dff34356da876ce6d6d7b  pr-3/audio/outside-line/control-digit-2-v05.mp3
+          6763bb49cf31d4bac79cbf8af8a28ce5466ff355e664aad33ea5acb7fac0e082  pr-3/audio/outside-line/control-digit-2-v06.mp3
+          247fd3a3ee2a712481d2d4b9ad6b944ddbd2ee219274f4e0ea9abcf843a06779  pr-3/audio/outside-line/control-digit-2-v07.mp3
+          710ec0c034f34c8810b831d7c1339b7c37ad9c9615fc819c3f7bf09b46ee73fa  pr-3/audio/outside-line/control-digit-2-v08.mp3
+          52795e1910913b8292b5f3f2ae3d7814a70840dad2e200a15a55831000f107bc  pr-3/audio/outside-line/control-digit-2-v09.mp3
+          9201c3881ef05dc07d98868797137b31a1a1fd28e6061c04d0f107d127f8e306  pr-3/audio/outside-line/control-digit-2-v10.mp3
+          c9308182fa2b259a215964f12cffe3de913d3c5b5bc7516b62ee96b79e0fac08  pr-3/audio/outside-line/control-digit-2.mp3
+          8e21acd5004d1325cf2837e4b1d7ac417afbb78b5e84409966b9fc3b279edc12  pr-3/audio/outside-line/control-digit-3-v01.mp3
+          18f63b485652422101f1085297e88e79429923c0e966132c7dae0071f0cd8924  pr-3/audio/outside-line/control-digit-3-v02.mp3
+          d7d834d74e3d96b55894ba48226669484b71571ea5b5c72d33c2022c365d03e8  pr-3/audio/outside-line/control-digit-3-v03.mp3
+          fd25083e852abb88b93af72fd8afc7b0a1cdfb693854764973d103269030a816  pr-3/audio/outside-line/control-digit-3-v04.mp3
+          30b5a5789794a7766af133b559d0152f3af82e2e5a0b76d1dde96be7e1729c8d  pr-3/audio/outside-line/control-digit-3-v05.mp3
+          9875159bc6bb90e63fdd7ae2a1562ce73275504835f8f8aea6d593ca99251fed  pr-3/audio/outside-line/control-digit-3-v06.mp3
+          6e38e9e9db14b156b853e7ebcfd70f042e336fe778db511a95d39f42d57b8a27  pr-3/audio/outside-line/control-digit-3-v07.mp3
+          880fc92ad67a2988bdcd5fd92e62de2c12a6818eb2af34cdcbeb4f74da8ac751  pr-3/audio/outside-line/control-digit-3-v08.mp3
+          bbebf32e905091d7d12c936a7add6507801a2145619bdcc4df4ab0a8ed0a579a  pr-3/audio/outside-line/control-digit-3-v09.mp3
+          255c1a4eb7de11c1bcf7a9245527bfa28a84e8e2d1ab3ab9c05fa2e19084aa60  pr-3/audio/outside-line/control-digit-3-v10.mp3
+          d8b0ab4c34b82a46485a45e91b140c6e3eccfd0be4a369da1cd05942d1b78699  pr-3/audio/outside-line/control-digit-3.mp3
+          86a15206ad33f42deb5499fc8476f6ff9772069a34c7651d9948ab63c37e3bf2  pr-3/audio/outside-line/control-digit-4-v01.mp3
+          c75e9e9aef3805a0cdfecf4204bddd7407822dc7281ff5ced45c7cb887a43ec8  pr-3/audio/outside-line/control-digit-4-v02.mp3
+          17d91d1c182be8ae46f7f60b900759aba574b43400479f0632f387bbdb6eb6ab  pr-3/audio/outside-line/control-digit-4-v03.mp3
+          cba89fd0f43353bb4f3e9164754f69ae4fb074e108aff27b597da64010627736  pr-3/audio/outside-line/control-digit-4-v04.mp3
+          a16fdfeb2830666d61755d3e4564ff5e2b577bfe0c4857874ab5105cda3b55e7  pr-3/audio/outside-line/control-digit-4-v05.mp3
+          8e1e94af525824e6ecfb03edd988c6e401e0784601578f3f9e99463ba6cb5134  pr-3/audio/outside-line/control-digit-4-v06.mp3
+          f1a521b61e22cfc4dc88b28fbc2d809d3e923de69175a54bd1a5c38d06d0f3ae  pr-3/audio/outside-line/control-digit-4-v07.mp3
+          35865e26fe385623d1903bb0a0f6480447eaa029d1a4b3a3c497ae3b43bc860c  pr-3/audio/outside-line/control-digit-4-v08.mp3
+          0519a367b02af075f2aaf975bd5ade7c5850149d8bc931009f6de11feb3153bc  pr-3/audio/outside-line/control-digit-4-v09.mp3
+          8305b457282764427595d303db4ebe61b1f5cc96077e706c9ddf4027bc6fef04  pr-3/audio/outside-line/control-digit-4-v10.mp3
+          c2b845c421bac84d93772787e04e1f2f6b6c8777474289e7a1e7bc5a3fbaddcb  pr-3/audio/outside-line/control-digit-4.mp3
+          ca4123548447ad28d080876fdd1768bad88bb5f7ba63ad10bd56ddada7986c70  pr-3/audio/outside-line/control-digit-5-v01.mp3
+          7fd2b6275644671342a92f6d5605df06a318405049247de3dfc51403c6211d3b  pr-3/audio/outside-line/control-digit-5-v02.mp3
+          4c072cf278b24bce0b5eeeba641550cdd56f7e61e5cd89142e6588702b81eb0d  pr-3/audio/outside-line/control-digit-5-v03.mp3
+          db6dea1f5b17410f3b432a7c98cd9c6de1e7e162bb2dd5aa0b8751947965249b  pr-3/audio/outside-line/control-digit-5-v04.mp3
+          100e9e127b5c6c901de3ea90ee3a88c3f953bf9382fb480c761b569a4b6f1f48  pr-3/audio/outside-line/control-digit-5-v05.mp3
+          af940577f337b5261a504dd5e97bec721fdacc563990773bfe43db18cc90cfa5  pr-3/audio/outside-line/control-digit-5-v06.mp3
+          75ac68c294b612c82c9ccecab7422a22032428f31794e64df7c083fc240c957a  pr-3/audio/outside-line/control-digit-5-v07.mp3
+          be99003b4f637369697e4e9201ceeb6b2c9e1ad921561575c805620a8c3ed1d9  pr-3/audio/outside-line/control-digit-5-v08.mp3
+          3879af61843810a4dc6f4afc3969cbc9434e8ec084b0151ea3604b028be1bb6f  pr-3/audio/outside-line/control-digit-5-v09.mp3
+          4e7d41cfd86b480354acc0dd06d410b8d5d263af4a4b2c6334c9625a5c0f260a  pr-3/audio/outside-line/control-digit-5-v10.mp3
+          5d3fc50f31dc17585b6b9403b5bc78cee70713d9bd141ae920f736f94e87da21  pr-3/audio/outside-line/control-digit-5.mp3
+          4b4c90d8df56bd1c053ddfea9dce3f7965ef6b9f9c6e74a0c39787f9f029e7e8  pr-3/audio/outside-line/control-digit-6-v01.mp3
+          0df8d2dd60a7005ddc974bcf92db1298ad6032e2b5b1f139b39b3c293d91e170  pr-3/audio/outside-line/control-digit-6-v02.mp3
+          4c62e398ae3424ae4e08b0e73c7ca48e2c864593b109c02067d9a1816fbeba24  pr-3/audio/outside-line/control-digit-6-v03.mp3
+          ae93815f5bec9af2bf172704ba04f99f04c9b97f5b94c64b5f5c44a28c267335  pr-3/audio/outside-line/control-digit-6-v04.mp3
+          182bfea81736b1e2ea24b856f26aa3fb2a64cd52a61b9ce61390b63061653bb8  pr-3/audio/outside-line/control-digit-6-v05.mp3
+          99456cd9e33f7d2fe69039a2ec0261cb75eaaa43f1b1ccdab12e07a3bf4b2507  pr-3/audio/outside-line/control-digit-6-v06.mp3
+          979d902f6e7ca2b771656b80ea34b7abf6d40717c34122387d3257d95a73d3e3  pr-3/audio/outside-line/control-digit-6-v07.mp3
+          595dc7056d2b1a903dd5bdcac95b01b6a2e331b621224863a7b5153683f39661  pr-3/audio/outside-line/control-digit-6-v08.mp3
+          70cc4d56c6789c04c7df97ac1d7c4f07772ad5f9aad5a8f1e3c9622709979e1d  pr-3/audio/outside-line/control-digit-6-v09.mp3
+          a845e8e1e66b055555f766541e491974bd943d3d6a112886e43de4d41e6716aa  pr-3/audio/outside-line/control-digit-6-v10.mp3
+          91ded1b2004d57331389de55c1f6140764e20f8666421f44b08cb43321539a37  pr-3/audio/outside-line/control-digit-6.mp3
+          becb5db665077d7c3de05978f2c00a1b1931bb438f977b421d7ac3bd32c34e06  pr-3/audio/outside-line/control-digit-7-v01.mp3
+          2d8def2e9d943e9455050873abd3798ec1f7b564ad4b7e99120b6f1cc4b30b67  pr-3/audio/outside-line/control-digit-7-v02.mp3
+          cd73241c2e6f621fabb845e50cc13a55516cc9d6533e8bcd5ec6e74eb0e8d8ae  pr-3/audio/outside-line/control-digit-7-v03.mp3
+          a782cae93137d3e35cef21e42519b78ab756e1f88fe7c2555334ced33135b110  pr-3/audio/outside-line/control-digit-7-v04.mp3
+          144c8c454381f7156baa61d4283d33632f50d943a72b62092dcb9627f7aadff9  pr-3/audio/outside-line/control-digit-7-v05.mp3
+          1b3395f845e318634d2e5ab0311edbd8860185115a0ad5d94831a609e86f2093  pr-3/audio/outside-line/control-digit-7-v06.mp3
+          fe893fe38cb5040df227298d556cb8368003fd7fba3342c2972fd55befc9c938  pr-3/audio/outside-line/control-digit-7-v07.mp3
+          64a2fa107011d2c9a9dbf4d8952bea803b6e622a0512bb44a7c2e25da956d5be  pr-3/audio/outside-line/control-digit-7-v08.mp3
+          76545b3515bfce0e9a837607a0ff118e63baf703b2d077ac080c00166ff2df1c  pr-3/audio/outside-line/control-digit-7-v09.mp3
+          7f1ce8ca92c2d0a7b179969db22d3335a1544cbda400e2aa35a4bd1163f19dce  pr-3/audio/outside-line/control-digit-7-v10.mp3
+          6d6813f00ea0e92492ca30ae230cf7f0f4e99f202928fcd24c99773352034f11  pr-3/audio/outside-line/control-digit-7.mp3
+          daa2835ae87cf81636e4c6d25d3a9eebefdb0f64f21a739095b7b547371d0475  pr-3/audio/outside-line/control-digit-8-v01.mp3
+          e57c51e41b0e9e25df94cdf4c79ad652d49d94bed6ace2fbfe80989a432fecc8  pr-3/audio/outside-line/control-digit-8-v02.mp3
+          affbcd0e283ef58f179152d5ad6d7afe280d9f106256573bfb71cfa2009a86ad  pr-3/audio/outside-line/control-digit-8-v03.mp3
+          3b8915534df9c03663b4b91a6e72b2a7a9d4750740768820861c57928b69f390  pr-3/audio/outside-line/control-digit-8-v04.mp3
+          495320295e6903d5f3eb2ba7b3e497e52be328ed51fbeda6a94005ac679cfc30  pr-3/audio/outside-line/control-digit-8-v05.mp3
+          e220b957454621a43ab0bcb43139bdef8d34f97081bc3640945e71ae5eb8922a  pr-3/audio/outside-line/control-digit-8-v06.mp3
+          4d9de40be6b423c74aba536668b5ff5c0ad35027b6eecb14ce2a145550b7465c  pr-3/audio/outside-line/control-digit-8-v07.mp3
+          d2577a507dd1a38b284a564fd10129261815cc66797472bf7f4a3a821a2fb942  pr-3/audio/outside-line/control-digit-8-v08.mp3
+          f7ab9bb0adabbc385d952bb81351cccc9e61cfdb319c794792ab2cd1ea37b413  pr-3/audio/outside-line/control-digit-8-v09.mp3
+          dfa4a94d67e8f1cc9418eadff6865b2f82da3a76ca8ee3db9c85638b87505334  pr-3/audio/outside-line/control-digit-8-v10.mp3
+          b398c11c6b5a05956e3d66d4aded05b8c59c4b1ce472c85c761c03151a26de68  pr-3/audio/outside-line/control-digit-8.mp3
+          714bdb032b0beb96d45048d14655d796d307e874e027aa8efa8ea4a474529992  pr-3/audio/outside-line/control-digit-9-v01.mp3
+          268e940692044755f07106248f674f1b038d8decf7cede35163317fcb5ec8feb  pr-3/audio/outside-line/control-digit-9-v02.mp3
+          24e49f3e2ec48fe5d993c68f991b6b74a6e0b41ac88ea12271bad33f35524a6d  pr-3/audio/outside-line/control-digit-9-v03.mp3
+          5d10a8fe784df2fe550a54e89d919c77d19e22ea4486a3c8947ec87deb5ff1de  pr-3/audio/outside-line/control-digit-9-v04.mp3
+          46ce09ab3277bc30707febaf6987eb2245d4656c4fc87e98b7cd51f81aa346a8  pr-3/audio/outside-line/control-digit-9-v05.mp3
+          134ed69022ef6fecf1f8faaa7f734b795d75c64943bdfb27076266703f48645b  pr-3/audio/outside-line/control-digit-9-v06.mp3
+          96f6368e0b3a7690d65fe775a1cf2ae90b25a43b076875243ebcb21aa03322f0  pr-3/audio/outside-line/control-digit-9-v07.mp3
+          95b4d7345ba93f1c6b417e5e51e6a0ed0fd86f39b6e4ce19dc3597f9623738f2  pr-3/audio/outside-line/control-digit-9-v08.mp3
+          1b23174d058eb6a15b4fb801aca8ea7e8e268b75cad53cad0b36ad4b227241d5  pr-3/audio/outside-line/control-digit-9-v09.mp3
+          29782bcfc3f50a53f1bccccf7c5b6d583cc2b584ea54ab28f7f9d8104c21b4db  pr-3/audio/outside-line/control-digit-9-v10.mp3
+          424bbbc1e00993b83b8ad8aaab13b5a2526ac2f73cbb6a0f05daaad0d2961730  pr-3/audio/outside-line/control-digit-9.mp3
+          9400381d216f80256ce74d03dd03f5061d1a278d7357ab17e14c2abf34395aaa  pr-3/audio/outside-line/control-done.mp3
+          696e5e32ec65ca23cc104b8852bcc8aeec33d46f18fcb3fc51bf293faa40bb7e  pr-3/audio/outside-line/control-lottery.mp3
+          451fa9107b1c030f9587dfd5ff521575f3f49f99054701e0d2082e7576348ad6  pr-3/audio/outside-line/door.mp3
+          c423f87e539e0b341e2d403618d919d22718d2e394211c5409cfbe6aa659a26f  pr-3/audio/outside-line/dorm-laundry-no.mp3
+          37736e5d967440a3300165bbed9e7cbcccf4ff6b7cb4f014cb0fe49354468845  pr-3/audio/outside-line/dorm-laundry-yes.mp3
+          db745838876ca50abf18c8a207895019784f69bbca5571b79046c37e25fad467  pr-3/audio/outside-line/dorm-laundry.mp3
+          4ea3eeff7c6084a12fd4c79f5e0782e420fc71c98414d61a03bcd1a291a46ba0  pr-3/audio/outside-line/dorm-pizza-no.mp3
+          88ac4a6c616e8a9fdc6fdff20c19325ac6d02aed1c1c11e96fc21cc0e21905cc  pr-3/audio/outside-line/dorm-pizza-yes.mp3
+          b693ae3f99d98410db8260902399a0de5ae9e3467ed30be277eb66f9f2094c4a  pr-3/audio/outside-line/dorm-pizza.mp3
+          8543829e35d000893d86d560e35e9eef40f393ce98b1b48346b2bbbdcbf6be5c  pr-3/audio/outside-line/dorm-plant-no.mp3
+          51291a877234f83da0344a5d0a084c16fab17b377c6f0f406df6b68cfeb5cb08  pr-3/audio/outside-line/dorm-plant-yes.mp3
+          e96c27b0ff78c0f65d2de8200c4b0d5fe2492a3b8aba0ced6cdeb35417998d2a  pr-3/audio/outside-line/dorm-start.mp3
+          205955a2e0c9defbfaaf4351e3728101472369049f29bb7a50ee510bf3572027  pr-3/audio/outside-line/hear.mp3
+          6214c5d585bc77ebbe0c01b94831eb57ed68c0b51fc559e51aaa0eced3e54f17  pr-3/audio/outside-line/help.mp3
+          f994cfd33b57b0b75f92f6e966ff63b76cc5c7fb7c40adefe411155bb4bfd8db  pr-3/audio/outside-line/leave.mp3
+          82630ec49e72dbce9de0e7cc5ffc002a8994ed7633e3ddb0b1cc2ac414706c4e  pr-3/audio/outside-line/line-reconnect.mp3
+          74b5c9f3d259de9b0a261d818478169206a7f92155f0ab754783275518d83d4b  pr-3/audio/outside-line/line-start.mp3
+          0ef88f53d0e8c894b03d22f7c8a227b7362c464e3fbe278fca25d680f88e5552  pr-3/audio/outside-line/line-switch.mp3
+          6b9cf0e27b03b4df8af8b7c4638f7935d772a4ff3a8689454c0abb2868262027  pr-3/audio/outside-line/microwave-cold.mp3
+          652325c0c239e0a1640425129ada08093ebc57189ccc29a0e5bce2205fe42ebf  pr-3/audio/outside-line/microwave-hot.mp3
+          1e1b42b0e10dc33f8a979da1e0f6bdd0972c93496d89fac998f20a59fa4c64c5  pr-3/audio/outside-line/microwave-right.mp3
+          d3500d0d5f97f6127212412f68d6f9594e108a41716962d96558614e55116406  pr-3/audio/outside-line/microwave-too-long.mp3
+          bdd5a19e68d1c6b98b31b688031c873cf94b1c5096d53f9248a07628aadff838  pr-3/audio/outside-line/microwave-wait.mp3
+          3ae581d6c32e7b1004ead3440fce4d3291c458ded5c618d869618b89d29f2562  pr-3/audio/outside-line/microwave.mp3
+          0fe81ffb376df6d40fae5d873fc056a5c9355d439d24ea5b50dd95998d4dea15  pr-3/audio/outside-line/name.mp3
+          f6111a7a1fdc2cd854848fd24e6474065c186784322c6dace61844c8aef602ee  pr-3/audio/outside-line/open.mp3
+          6292b729bff1514ab80765b49fa53305138c9c2a8a02f0f84fb899108761a48d  pr-3/audio/outside-line/opening-hear.mp3
+          82e8837e00cd36f64ffec1872c5c456dac775ba1fc6067880eb1407328f5d35f  pr-3/audio/outside-line/retry-case.mp3
+          28de6479e0a11725a53d7f96a51e6b13c3c68c644b23289ceff9297522856f32  pr-3/audio/outside-line/retry-closer.mp3
+          7d3b4f39ece97d508cffcf68455f0fe216e5c27fdccdd5c45a8171f7dab0179a  pr-3/audio/outside-line/retry-keep-trying.mp3
+          96735d926de966848ae539a4a1383af879ef2a911d5c8b4c320c4923da8a8147  pr-3/audio/outside-line/retry-meter.mp3
+          43f398c984720bfec7a221f0cf3bd5ee52d4d6939da664e96e51f31738c2ca8b  pr-3/audio/outside-line/retry-mic.mp3
+          7bd963877cdaf8c0ebc74482464adf661e2a3bb3d019f8ac56cb080955dacf21  pr-3/audio/outside-line/retry-one.mp3
+          880f3bdb833f08ea8699a55f6d2eb1993749a93604fbe65d7b7ceb5047a87f15  pr-3/audio/outside-line/retry-setting.mp3
+          99be2bb96ab7f49725b6e7856854682543cae5a2cd82d6a8b73d630c9def3a45  pr-3/audio/outside-line/retry-side.mp3
+          eba5f4de07dc50aa1d9c069f353491c6b5d8baf22724a3cf3549fb52853dc9b2  pr-3/audio/outside-line/retry-still.mp3
+          77477549c8de05e22b2cc7f4340116b3a7f583ebceeec57a403fd4696698314d  pr-3/audio/outside-line/retry-table.mp3
+          d71d05811514c7e2ce9db2cd22123dd47740e69100fbc3f85f887813cb5a55ee  pr-3/audio/outside-line/sam-digit-0.mp3
+          4af6c6da865d82f940a4a19b59b69f063e7ad67950fc24987df2c9c3c9f4d248  pr-3/audio/outside-line/sam-digit-1.mp3
+          9e2cefb74d8d1f6284abe114f86603dc24d6d5fd8fab85dd4f0bcdde82ddd497  pr-3/audio/outside-line/sam-digit-2.mp3
+          495338d926018e73a54d21cd68f2209faf76d9b5b1f9034444931b0b2275bd5c  pr-3/audio/outside-line/sam-digit-3.mp3
+          f48bdee22dce9e817e38345d1ca4f8ad8ae42055e3333f27a621b9764083f651  pr-3/audio/outside-line/sam-digit-4.mp3
+          cd27e0d1d0f1ec1a264d6c2d46ddd0c3e400d8f69a1a45805cb15f222bef6965  pr-3/audio/outside-line/sam-digit-5.mp3
+          cbdd75e166fa45e6c3d1d15d8952bc22747d09ded3210f7f4662598f65d0997b  pr-3/audio/outside-line/sam-digit-6.mp3
+          d12cf42215c944a225ff605b0c3b389ac4787c64154bb1867c91357ad096eb3c  pr-3/audio/outside-line/sam-digit-7.mp3
+          f7293e46bc7c46912f0260a1f8fb64682db6358e8aae6c5cf42defd73314cc58  pr-3/audio/outside-line/sam-digit-8.mp3
+          5205145c2cbbfaa0d11238bd1e5c989319015353b158a9be30b4b89eafbc4f98  pr-3/audio/outside-line/sam-digit-9.mp3
+          9046cad2092f3fc3badeba4166a698774e8fb87c44dc4d1e3322a3b6fd4d5ae0  pr-3/audio/story/background/effects/close.mp3
+          ed6e4b11a3839becef36216968ca69cf9e1c9dde10e7e272f805aa309d4c5e87  pr-3/audio/story/background/effects/open.mp3
+          28f4989e9c26ecc3d4deec9c1e86b30f68224a94962b372c465353e99153fcd9  pr-3/audio/story/background/effects/squawk.mp3
+          c20bdc6e35ef1ce5edc8487e168b2f7dc326fb79d4aec55c73e14b1e59024332  pr-3/audio/story/background/female/r01.mp3
+          f27b6148a6e66589fffcb569c9b0fde9e7da60642bf9b8de5f4004d1e70e48d7  pr-3/audio/story/background/female/r02.mp3
+          377fd6899344f91ea74fc6303d5fd499eb91c24c82d169a453d554f10c3501ad  pr-3/audio/story/background/female/r03.mp3
+          39f6e1470684e1848202b7c599700cc8851d7e331fccf47f6909d50f8917306d  pr-3/audio/story/background/female/r04.mp3
+          8aba266f6c03f3683fd420b2ae24aaf7e587406444a4ca5da7107f5890579724  pr-3/audio/story/background/female/r05.mp3
+          bab759a866f17ca672ae7abd8cafdd95ce1044150b05689f72e662918e46225b  pr-3/audio/story/background/female/r06.mp3
+          8f30e61fa4cdc32ebfdb2f9a149b9e6d6ab0b1c7d8a85f9140d32493fdc47087  pr-3/audio/story/background/female/r07.mp3
+          fff3c685b6a450d5b9b2d3a52cac70e49267b4b2413be0483cc2ebae19a2d0bc  pr-3/audio/story/background/female/r08.mp3
+          92841bc841f696228cf079dbb560f654b87a6d8d812152d8161043852f819c54  pr-3/audio/story/background/female/r09.mp3
+          362f4804c6804a99c31c83826b75bd849ab0204ef851a06e39a31a563cac216d  pr-3/audio/story/background/female/r10.mp3
+          0b709c397f79a003126210c684af91b3c544bac643d77c1a2717631a5614da21  pr-3/audio/story/background/female/r11.mp3
+          d175575e04b168ad241c8aeccb9fd5528087fba7e5e5b084c26d1ee1c450a391  pr-3/audio/story/background/female/r12.mp3
+          098c0e3c6152ce94dfcfdb33fe66ef3542a8452847a29358db5777c86e363092  pr-3/audio/story/background/female/r13.mp3
+          b16086cbbafeb8eff3468f3923e4320efe907668f37cd64a9400f9b69cca421b  pr-3/audio/story/background/female/r14.mp3
+          6be8207101e836704d70c60aa2bb57a0cdafd3d578b4aff9d57e9273c76e87d4  pr-3/audio/story/background/female/r15.mp3
+          1a3e821d32093fae2cc20a86acc7fcd1f938bf096a7aa58772c1696c4307ed62  pr-3/audio/story/background/female/r16.mp3
+          2ea59f743d1812cfafb548dd74ed0fccca416231d62fe7fa68f9e5450dbdda44  pr-3/audio/story/background/female/r17.mp3
+          d4ff17de029fb290e8d169bc968cc3fcb83d78d3ea13f309c4428d0c42f475bd  pr-3/audio/story/background/female/r18.mp3
+          a04155334362d34c938896b1b033e3d8cb277640b08a9d3cb382927896b9820a  pr-3/audio/story/background/female/r19.mp3
+          fa277e8df0ff01cc90854d6e96023ae042aed0dba4d8b08d87acbaaf8ec4cd1e  pr-3/audio/story/background/female/r20.mp3
+          b5c4c9566355b5eea7c6d68b934660c7812fce283d175d4698bc6bbc8e77f5d6  pr-3/audio/story/background/female/r21.mp3
+          fd912f44e9ceeffb4df0e657692708e946fd1015e601f6f19504220ef64028b0  pr-3/audio/story/background/female/r22.mp3
+          9d4d097064904d270237c3bdfadaa1e69166884d5fc475098fe5ad8597002aaf  pr-3/audio/story/background/female/r23.mp3
+          167b46dc5d448f4e8b4435d72cc4b0199b8cae737b2b30720f844071887a159b  pr-3/audio/story/background/female/r24.mp3
+          b2cdf5aa385cfbf5a649d774d0f67d2e88b7e090d27c4c0714e8dcf98d8be99a  pr-3/audio/story/background/female/r25.mp3
+          9a1414ddb99e23826f869206fc245df7032841fda04cb894f12638c0e95ef982  pr-3/audio/story/background/female/r26.mp3
+          23a7f26b9a8ba3ff245a3483f07b91857a0c7228a99ae10749795dd45c6f2fb2  pr-3/audio/story/background/female/r27.mp3
+          569a6097c551c993c958d2c10b60a82f51db46b842a0ffb78f34a51c1074db47  pr-3/audio/story/background/female/r28.mp3
+          935b091d20c7b1111dc3f036b8c8849c3092f05373625b600e3c9e914d7d0904  pr-3/audio/story/background/female/r29.mp3
+          8eaa41175aeeff60046fddeec7d5116f9d5dfc33677733707c22cc8cbd2c96c4  pr-3/audio/story/background/female/r30.mp3
+          280d4bfcb8b71961edaf86992f5fc2af6340ddc278038c27e09422b452db8f5f  pr-3/audio/story/background/female/r31.mp3
+          2960b36e27ad9710972f5b669891869d16dae4050739980d2c2e76946aefa9ac  pr-3/audio/story/background/female/r32.mp3
+          cd641a7fe024cebab209ac62681b1d148cbbeec156269bbfa47358c64ac6aeab  pr-3/audio/story/background/female/r33.mp3
+          fb7e3f61f638c8f2c8ea6e5021941d0b751af59fbc099bc64b3c3e84985950f5  pr-3/audio/story/background/female/r34.mp3
+          5dd63def9d2cd77439b05c1dc7fffab334b9152fba6ff3d59c8cc80103bcbe13  pr-3/audio/story/background/female/r35.mp3
+          0c0df863c29ba878ed9ec58aa661987436ce0703a9bbae469e8a768b1de22ab7  pr-3/audio/story/background/male/r01.mp3
+          40a2f0f56e0c60b8b2c3da8b4e35a7e11438064c5470efeb91a8da68e512afb0  pr-3/audio/story/background/male/r02.mp3
+          05cc2f3373ffb2f932c981a31af989094d9c4ab2e51695240768f9ed117f95ba  pr-3/audio/story/background/male/r03.mp3
+          a34b93538a8d299844e4b7e17539b0ec5d58fc236d0a7e72072ebcbc38a60488  pr-3/audio/story/background/male/r04.mp3
+          f9d8eee6b96984d2daab9016b76f92dfaa39a01503ef5e9a09ee019d3dfc21bc  pr-3/audio/story/background/male/r05.mp3
+          e005e6f5ccc1cd11c66ad971582717c2fac500b695bd88d981807a42d090b4de  pr-3/audio/story/background/male/r06.mp3
+          cbb2011a2e43fc8b46f5b9e1a9c55fa37196f9f43c40847e6ce60ec206b59d52  pr-3/audio/story/background/male/r07.mp3
+          aafef2eb25604488678d68ceb8c7a537f2b49e0ebf930ef38d741c5cef60158f  pr-3/audio/story/background/male/r08.mp3
+          5b0424e55989cf0a80c33c55c9cfb65e8675deed735038a1a8c7789373427e71  pr-3/audio/story/background/male/r09.mp3
+          6c7a0da5e8f74fffc54887e5df1a910f7d8bf6824cb927c4a3d05be91be5cfd1  pr-3/audio/story/background/male/r10.mp3
+          6d5e608820304cb095dcfa7990d5eb527de43adaea86e8f755d189cd28714c4c  pr-3/audio/story/background/male/r11.mp3
+          bf923d480342eb74093e989670f7bfe2f02a991f4639b87ba195747bc3a811eb  pr-3/audio/story/background/male/r12.mp3
+          9827904bad69537c5fc864f3924061ec20be24051cc3b0165fba9acfc5346654  pr-3/audio/story/background/male/r13.mp3
+          f9bc7b621037ede2b20dc1ea45c26123b3ef30fb4ae7a3355d05a1936f57f042  pr-3/audio/story/background/male/r14.mp3
+          9186ba81a457d41908e7840c3b3ffcd06f804c099e3b7594b73ce4559af505da  pr-3/audio/story/background/male/r15.mp3
+          b5fa8289cac9454329118c035786bf818eb35685185f2ad48806fd36f9c23bfa  pr-3/audio/story/background/male/r16.mp3
+          f79577d50d9ac4d8c4eef97edd95e77fc00138c8ece6e9432f658a504ac6b5cd  pr-3/audio/story/background/male/r17.mp3
+          a2e5cb919f9a00166c0f43cfcc94dde88cca32a2e3261c211b17697dbfae879c  pr-3/audio/story/background/male/r18.mp3
+          ca945a7fc685d3248559da95e3394f0c6c4efb5b7eefa5ebb5ca2954932843ae  pr-3/audio/story/background/male/r19.mp3
+          56df1b8f704cf1280687ff9a9365bc2df6c69792bb6ddb7a62aa65a8b80d2ce3  pr-3/audio/story/background/male/r20.mp3
+          e9dd4bd913b4d19f42283a4a122ca5d6c2119c5bcf6b25e7176dfd78def942e3  pr-3/audio/story/background/male/r21.mp3
+          a64205834ecaf56883be7a7f348412b33b3d9eb869590de9fbfa83f54fc82eb5  pr-3/audio/story/background/male/r22.mp3
+          0ec830a15aab11985aa0e63bec71bd5fc27de4daffd11fbbde62f3680c8ae76f  pr-3/audio/story/background/male/r23.mp3
+          ac8ebaa3bfef612c5b60653e2220a6baf3ac2b9743d15f2075441a179ee7d836  pr-3/audio/story/background/male/r24.mp3
+          6df34b6bdf0dd632789dcd922a19c293254566d5942d4905b40ce7e603a082ce  pr-3/audio/story/background/male/r25.mp3
+          f1db8d0e8a4c3efa4f591acdcee9d1aa6e917f84cb1af3ade08d267fc3307f12  pr-3/audio/story/background/male/r26.mp3
+          5e81c29f5b865b293f4c284c8148e620cd476633ad4b07745ceb9ff22ab8322d  pr-3/audio/story/background/male/r27.mp3
+          4d81ab9e0b9e72062b42d34f4fe8353505fd24f9d13ba33a6ed7e6c469d80da0  pr-3/audio/story/background/male/r28.mp3
+          fd248cc28f9daf1070ee1ffae5acf63a3cbf7fb268a95038e54919fddd574632  pr-3/audio/story/background/male/r29.mp3
+          78265eaefdb3ca61dbe2b1f4627eb2d714a61e1f94d670e1c94a841fc93e1a76  pr-3/audio/story/background/male/r30.mp3
+          d4bd692349fa4ea4f47f44fb25d7fb6e8ee2f08bb8a6533347817620fc6ae2c6  pr-3/audio/story/background/male/r31.mp3
+          0dfd01900e393b12eb8d5210417fc7c93c75a90aa7ca23ad35470208a890ee39  pr-3/audio/story/background/male/r32.mp3
+          07416879b5744551ad92e1aed7a88bf4e1deded75c44f387d0029100e012026c  pr-3/audio/story/background/male/r33.mp3
+          5cf7ce18f2397c628ded4e489236572f4597ad8965e7126c6eadbae53646d0c8  pr-3/audio/story/background/male/r34.mp3
+          98b2fc6c92e87dd9d78a1ee6a3d31d88c59d6e2dd2a0b217015d3fc890ae76d1  pr-3/audio/story/background/male/r35.mp3
+          7d9f2a27c51bd16bc98e03e35029df5a49d93e236c2b05e2ce80bf2a9eee3885  pr-3/audio/story/cypher/female/c01.mp3
+          a7cdb5ba0c615e8de7a35c25d8ee71ff31e586d8b8f5426ce3f85e4923f034cb  pr-3/audio/story/cypher/female/c02.mp3
+          c88f607c72efb42318fdad9bd8f02a6cfc0ecb7a6d1c0d14b70c38b5dbdfd57d  pr-3/audio/story/cypher/female/c03.mp3
+          776124c11df2c521396744350115b150b62cc701093fa854d04d884845c88013  pr-3/audio/story/cypher/female/c05.mp3
+          10d1066b6edc18b7d33964d68131e2ea44e733f059c752a6f6a6713f9c894455  pr-3/audio/story/cypher/female/c06.mp3
+          327add7369b08eaba116643e8c9d5e986381e3b180c5d92a7e555d540c5bfcc8  pr-3/audio/story/cypher/female/c07.mp3
+          6793e7413e3ed7da2bf15f025aa371f834397acf531d6ec298dbf559a829e6bc  pr-3/audio/story/cypher/female/c08.mp3
+          ef6d356d01c4d34eaa2dd1192436c0111a57d19bffd3d1b2129c0ae6aec8dd4d  pr-3/audio/story/cypher/female/c10.mp3
+          68b15da62a0a294d2e8b3a892eb8ec0ad39431e3347c3e77ef45bef36cf93742  pr-3/audio/story/cypher/female/c11.mp3
+          cb828d2a50770e5df0c798292356e0d8bc719f805bf3d83fbfe11dda188ccca8  pr-3/audio/story/cypher/female/c12.mp3
+          d2886ae1f2d47dd807636af7ea78d1cb35d940b561bae7abfc5dba6908af7f1c  pr-3/audio/story/cypher/female/c13.mp3
+          1fae0f6bd64e8b1a67374b6cc328b93c0a5fff7a513644930038daea097c0ff9  pr-3/audio/story/cypher/female/c15.mp3
+          4d754ebecb6c52ff87b4fa3b403b725dda8ed372aad7ba72426ca15b123caa77  pr-3/audio/story/cypher/female/c17.mp3
+          cb74bd65db1e2199a540e65b854d319f146f8a421f50aee300ba75c7a8853cc4  pr-3/audio/story/cypher/male/c01.mp3
+          46ff1c7d461c2cc963921fcff7f241af097014af0ff2a13eaa09f4f54c1ae60a  pr-3/audio/story/cypher/male/c02.mp3
+          33b5a1315fdee7440193fa06594f637f54c3f25c0fd93760b8d6920292803ae2  pr-3/audio/story/cypher/male/c03.mp3
+          340382da6ecde709f97595cf096ab71361499bf1abab4e01fb20b94512a44da3  pr-3/audio/story/cypher/male/c05.mp3
+          ef5364847b8bcdb67825aa9fdf39791e910a0e79586127cc0dc16f0dd3186272  pr-3/audio/story/cypher/male/c06.mp3
+          8c59564dd565fe6abc43db707410f3c17afe315d1c56132cddc6a39e070dfcbe  pr-3/audio/story/cypher/male/c07.mp3
+          2ed49d8e5cded96192c67cad800fb88be5d2e79e9d7ca1a2d222be0f17895e09  pr-3/audio/story/cypher/male/c08.mp3
+          8c740680b88c907b50aeaf3658e2df1bc7d67374cc39e42a02b1e0e70f0f41e9  pr-3/audio/story/cypher/male/c10.mp3
+          1697507adaaed5e8fa0ced31c9c9c24631de7056e9ec463bc3a59de5db3e443d  pr-3/audio/story/cypher/male/c11.mp3
+          fe18caec4ca2b78cea81f22d03d81313c6ed0307dd68161b74464c48940c84eb  pr-3/audio/story/cypher/male/c12.mp3
+          38278e64fb94b89499b7086aec07b58f86ca0877910faedfc278d3f93d1618c9  pr-3/audio/story/cypher/male/c13.mp3
+          0628d823985f718b05c749888932e4db876ccdca3854287a873ee2d3ea7313fa  pr-3/audio/story/cypher/male/c15.mp3
+          703ab58db935bb4436b6f8b0863340654ad1bc3704e51cf5503cb8708827832c  pr-3/audio/story/cypher/male/c17.mp3
+          e9a40a3b4bd83a782d3e85494ecf98012c172e212b714e7790d36436402038cc  pr-3/audio/story/effects/close.mp3
+          12baa715f32788ee18ae07b3a1545cdeb0e6b7afd352f09434846591bdd1f115  pr-3/audio/story/effects/glitch.mp3
+          ef1a20faa04a784c2a74cc9e95e84b28d8fadef389408176ef4dd5cac587d353  pr-3/audio/story/effects/open.mp3
+          c93ac9e76acf96b0ea437bce2a3141e9f8b3932ac6846edc6f6c683be5617dd2  pr-3/audio/story/effects/shimmer.mp3
+          072610d217dda5a288f29ecd6ba5b2492ec0609a148de4d8cddd9caef7fb860e  pr-3/audio/story/effects/squawk.mp3
+          9b2c857d7fe901b8d140c2e71d2235e013926debe8129ba2d656beeee25a1b58  pr-3/audio/story/narrator/female/n01.mp3
+          2a33aea5c2ae758d43552ef085741c63a3d6d5fb7a07046e4f1c4ccf87b73324  pr-3/audio/story/narrator/female/n03.mp3
+          28ad5fccebf240ca3246394d3dabca0c2a405082161ea157f84e6202ece3450f  pr-3/audio/story/narrator/female/n04.mp3
+          6486527c022452ee8acad963bd5d91b617e73bacc8c84f10a6a795905bc05e90  pr-3/audio/story/narrator/female/n05.mp3
+          826ce6301e6dcd43a219edd42cf271760b6b336d04bb04559c8b30c75fc195bd  pr-3/audio/story/narrator/female/n07.mp3
+          669eeebd96252cb6d4b6e1cdfa8c9ae60fe7db73e3b4df754d354e6f861ae051  pr-3/audio/story/narrator/male/n01.mp3
+          9ac753236fd0cac9114786fc057475ca6c7b8acfb9d6ba3ac06bba2c0c64a8a7  pr-3/audio/story/narrator/male/n03.mp3
+          dfbcda8cbb249d67ef7ff6bce5215d1a4bea4c3b7cb51267ccea0fcae846475e  pr-3/audio/story/narrator/male/n04.mp3
+          18302a304181576a0625b47035102092e14bfd778a11df45838511783d91943f  pr-3/audio/story/narrator/male/n05.mp3
+          3c309b6ec8c860eef87c58e7577816d7202ed6c2377162923e993e67c81a5de9  pr-3/audio/story/narrator/male/n07.mp3
+          db9d625eea57b11ecf0b2f68bb1a4af9ba1a195936def49bc5e6e9b1cef98c1a  pr-3/dialogue-map.html
+          e521e2d002f7fb1156756d8233db2e761bfa1dd65ef4d7f3efc4aed81decd3a0  pr-3/dungeon-map.html
+          22986d463333afdf3cdb1fad84406d96d06b016373b433ed8991f23045b575d5  pr-3/index.html
+          c9f214d6e496c17ce6ba2689f5d308812d939b9c7b232f19cbda3b3d4f52a7ba  pr-3/safety-notice.html
+          PR3_MANIFEST
+          python3 - <<'PRESERVE_PR3'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256
+          from pathlib import Path
+          from re import fullmatch
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          manifest = {rel: digest for digest, rel in (row.split('  ', 1) for row in Path('published-pr-3.sha256').read_text().splitlines())}
+          root = Path('dist')
+          actual = {path.relative_to(root).as_posix() for path in (root / 'pr-3').rglob('*') if path.is_file()}
+          if actual != manifest.keys():
+              raise SystemExit(f'Existing PR 3 paths would change: {sorted(actual ^ manifest.keys())}')
+
+          def preserve(entry):
+              rel, digest = entry
+              path = root / rel
+              if sha256(path.read_bytes()).hexdigest() == digest:
+                  return 0
+              if not fullmatch(r'pr-3/audio/story/background/(female|male)/r\d{2}\.mp3', rel):
+                  raise ValueError(f'Existing PR 3 file would change: {rel}')
+              url = 'https://soundguyai.github.io/VoiceDriver/' + quote(rel, safe='/')
+              req = Request(url, headers={'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache'})
+              with urlopen(req, timeout=20) as res:
+                  if res.status != 200 or res.geturl() != url:
+                      raise ValueError(f'Unexpected response for {rel}')
+                  data = res.read()
+              if sha256(data).hexdigest() != digest:
+                  raise ValueError(f'Existing PR 3 bytes no longer match: {rel}')
+              path.write_bytes(data)
+              return 1
+
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              recovered = sum(pool.map(preserve, manifest.items()))
+          print(f'Preserved {len(manifest)} PR 3 files exactly ({recovered} reused).')
+          PRESERVE_PR3
+      - name: Build the pinned Outside Line beat-two preview at /pr-4/
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview=$(mktemp -d "$RUNNER_TEMP/voicedriver-pr-4.XXXXXX")
+          git -C "$preview" init -q
+          git -C "$preview" fetch -q --depth=1 https://github.com/SoundGuyAI/VoiceDriver.git refs/pull/4/head
+          test "$(git -C "$preview" rev-parse FETCH_HEAD)" = c936d4558ee0143744d29a1a48fcdde9cd33f469
+          test "$(git -C "$preview" rev-parse 'FETCH_HEAD^{tree}')" = dd1fdd8a8658615fb9bea9c1ef3ad7d7c74cc9b3
+          git -C "$preview" checkout --quiet --detach FETCH_HEAD
+          (
+            cd "$preview"
+            npm ci
+            npm test
+            npm run build
+            npm run mix:backstory
+          )
+          test ! -e dist/pr-4
+          mkdir dist/pr-4
+          cp -a "$preview/dist/." dist/pr-4/
+          cp dist/safety-notice.html dist/pr-4/safety-notice.html
+          python3 - <<'LINK_NOTICE'
+          from pathlib import Path
+          import re
+
+          root = Path('dist/index.html').read_text()
+          approved = re.search(r' · <a class="map-link" href="\./safety-notice\.html">Safety Notice</a>', root)
+          assert approved is not None
+          path = Path('dist/pr-4/index.html')
+          page = path.read_text()
+          marker = 'The Lantern Below story tree (spoilers)</a></nav>'
+          assert page.count(marker) == 1
+          path.write_text(page.replace(marker, marker[:-6] + approved[0] + marker[-6:]))
+          LINK_NOTICE
+          (cd dist && sha256sum --quiet --strict -c ../published-root.sha256)
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
