@@ -207,22 +207,22 @@ export const beatOne = {
 };
 export const beatOneLineStarts=Object.freeze({
   "control-arrive": [
-    2.079,
-    4.232,
-    5.982
+    2.048,
+    4.177,
+    5.719
   ],
   "control-code": [
-    1.63
+    1.609
   ],
   "control-app": [
-    3.098,
-    5.527,
-    12.203,
-    14.809,
-    19.022
+    3.089,
+    5.513,
+    12.183,
+    14.552,
+    18.365
   ],
   "dorm-start": [
-    2.016,
-    4.771
+    1.927,
+    4.666
   ]
 });
