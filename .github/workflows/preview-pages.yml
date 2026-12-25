@@ -1042,8 +1042,8 @@ jobs:
           preview=$(mktemp -d "$RUNNER_TEMP/voicedriver-pr-3.XXXXXX")
           git -C "$preview" init -q
           git -C "$preview" fetch -q --depth=1 https://github.com/SoundGuyAI/VoiceDriver.git refs/pull/3/head
-          test "$(git -C "$preview" rev-parse FETCH_HEAD)" = 84d82a6428a690e15e3681338ccc55d6ae32062b
-          test "$(git -C "$preview" rev-parse 'FETCH_HEAD^{tree}')" = 7f36c905664dde805d9fc332b73274053a722dc2
+          test "$(git -C "$preview" rev-parse FETCH_HEAD)" = 7aa9cc6504f286b6bc1a1e8329933ceba06b1e59
+          test "$(git -C "$preview" rev-parse 'FETCH_HEAD^{tree}')" = 2f4cc3ca587106b6d3eb85b8f41eb9c0f2c25a42
           git -C "$preview" checkout --quiet --detach FETCH_HEAD
           (
             cd "$preview"
