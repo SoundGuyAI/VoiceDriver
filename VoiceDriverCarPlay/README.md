@@ -27,7 +27,7 @@ The CarPlay root is a `CPListTemplate` with the same four stories as the web sel
 
 Playback copies recordings from `../public/audio` at build time and reads `story.json` plus `cypher-full.json`. Imported Cypher files are not modified.
 
-On the iPhone screen, interactive stories listen after each question clip. Only the current answer words are accepted. Silence, denial, timeout, stop, and leaving the foreground leave the branch unchosen, and the answer buttons stay available. Speech recognition needs a physical iPhone; the simulator cannot prove it.
+On the iPhone screen and on CarPlay, interactive stories listen after each question clip. Only the current answer words are accepted. Silence, denial, timeout, stop, and leaving the foreground leave the branch unchosen, and the answer buttons stay available. CarPlay keeps listening while the car interface is connected, even if the iPhone screen is inactive. Speech recognition needs a physical iPhone; the simulator cannot prove it.
 
 Now Playing uses `CPNowPlayingTemplate`. Answers use another `CPListTemplate` with short labels such as Yes / No.
 

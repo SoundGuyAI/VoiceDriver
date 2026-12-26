@@ -8,17 +8,20 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var cancellables = Set<AnyCancellable>()
     private var storiesTemplate: CPListTemplate?
     private var choiceTemplate: CPListTemplate?
+    private var refreshing = false
+    private var refreshQueued = false
 
     func templateApplicationScene(
         _ templateApplicationScene: CPTemplateApplicationScene,
         didConnect interfaceController: CPInterfaceController
     ) {
         self.interfaceController = interfaceController
+        StorySession.shared.setCarPlayConnected(true)
         CPNowPlayingTemplate.shared.isUpNextButtonEnabled = false
         CPNowPlayingTemplate.shared.isAlbumArtistButtonEnabled = false
         let template = makeStoriesTemplate()
         storiesTemplate = template
-        interfaceController.setRootTemplate(template, animated: false, completion: nil)
+        interfaceController.setRootTemplate(template, animated: false) { _, _ in }
         observeSession()
         refreshCarPlay()
     }
@@ -31,6 +34,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         self.interfaceController = nil
         storiesTemplate = nil
         choiceTemplate = nil
+        refreshing = false
+        refreshQueued = false
+        StorySession.shared.setCarPlayConnected(false)
     }
 
     private func observeSession() {
@@ -81,6 +87,11 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func refreshCarPlay() {
         guard let interfaceController else { return }
+        if refreshing {
+            refreshQueued = true
+            return
+        }
+        refreshing = true
         let session = StorySession.shared
         updatePlayingIndicators()
 
@@ -88,31 +99,53 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         case .idle, .finished:
             choiceTemplate = nil
             if interfaceController.topTemplate !== storiesTemplate {
-                interfaceController.popToRootTemplate(animated: true, completion: nil)
+                interfaceController.popToRootTemplate(animated: true) { [weak self] _, _ in
+                    self?.finishRefresh()
+                }
+            } else {
+                finishRefresh()
             }
         case .playing:
             choiceTemplate = nil
             if interfaceController.topTemplate is CPNowPlayingTemplate {
+                finishRefresh()
                 return
             }
             if interfaceController.templates.contains(where: { $0 is CPNowPlayingTemplate }) {
-                interfaceController.pop(to: CPNowPlayingTemplate.shared, animated: true, completion: nil)
-            } else {
-                interfaceController.pushTemplate(CPNowPlayingTemplate.shared, animated: true, completion: nil)
-            }
-        case .awaitingChoice:
-            let template = makeChoiceTemplate()
-            choiceTemplate = template
-            if interfaceController.topTemplate === choiceTemplate {
-                return
-            }
-            if interfaceController.topTemplate is CPListTemplate, interfaceController.topTemplate !== storiesTemplate {
-                interfaceController.popTemplate(animated: false) { [weak self] _, _ in
-                    self?.interfaceController?.pushTemplate(template, animated: true, completion: nil)
+                interfaceController.pop(to: CPNowPlayingTemplate.shared, animated: true) { [weak self] _, _ in
+                    self?.finishRefresh()
                 }
             } else {
-                interfaceController.pushTemplate(template, animated: true, completion: nil)
+                interfaceController.pushTemplate(CPNowPlayingTemplate.shared, animated: true) { [weak self] _, _ in
+                    self?.finishRefresh()
+                }
             }
+        case .awaitingChoice:
+            if interfaceController.topTemplate === choiceTemplate {
+                finishRefresh()
+                return
+            }
+            let template = makeChoiceTemplate()
+            choiceTemplate = template
+            if interfaceController.topTemplate is CPListTemplate, interfaceController.topTemplate !== storiesTemplate {
+                interfaceController.popTemplate(animated: false) { [weak self] _, _ in
+                    self?.interfaceController?.pushTemplate(template, animated: true) { [weak self] _, _ in
+                        self?.finishRefresh()
+                    }
+                }
+            } else {
+                interfaceController.pushTemplate(template, animated: true) { [weak self] _, _ in
+                    self?.finishRefresh()
+                }
+            }
+        }
+    }
+
+    private func finishRefresh() {
+        refreshing = false
+        if refreshQueued {
+            refreshQueued = false
+            refreshCarPlay()
         }
     }
 

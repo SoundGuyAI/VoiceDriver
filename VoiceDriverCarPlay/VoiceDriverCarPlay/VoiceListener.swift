@@ -9,6 +9,7 @@ final class VoiceListener {
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var generation = 0
+    private var tapInstalled = false
 
     static func requestAccess() async -> Bool {
         let microphone = await withCheckedContinuation { continuation in
@@ -28,9 +29,10 @@ final class VoiceListener {
 
     func start(
         allowed: [String],
+        preferOnDevice: Bool,
         onWord: @escaping (String) -> Void,
         onEnded: @escaping (String?) -> Void
-    ) {
+    ) async {
         stop()
         generation += 1
         let current = generation
@@ -40,25 +42,28 @@ final class VoiceListener {
             return
         }
 
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.shouldReportPartialResults = true
-        request.taskHint = .confirmation
-        if recognizer.supportsOnDeviceRecognition {
-            request.requiresOnDeviceRecognition = true
-        }
-        self.request = request
-
         let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
+        var format = input.outputFormat(forBus: 0)
+        if format.sampleRate <= 0 || format.channelCount <= 0 {
+            format = input.inputFormat(forBus: 0)
+        }
         guard format.sampleRate > 0, format.channelCount > 0 else {
             onEnded("No microphone is available.")
             return
         }
 
-        input.removeTap(onBus: 0)
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        request.taskHint = .confirmation
+        if preferOnDevice, recognizer.supportsOnDeviceRecognition {
+            request.requiresOnDeviceRecognition = true
+        }
+        self.request = request
+
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             request.append(buffer)
         }
+        tapInstalled = true
 
         engine.prepare()
         do {
@@ -107,10 +112,14 @@ final class VoiceListener {
         if engine.isRunning {
             engine.stop()
         }
-        engine.inputNode.removeTap(onBus: 0)
+        if tapInstalled {
+            engine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         request?.endAudio()
         task?.cancel()
         request = nil
         task = nil
+        engine.reset()
     }
 }

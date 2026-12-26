@@ -7,13 +7,20 @@ final class AudioClipPlayer: NSObject, AVAudioPlayerDelegate {
     private var continuation: CheckedContinuation<Bool, Never>?
 
     func prepareSession() {
+        configureSession()
+    }
+
+    func prepareForRecording() async -> Bool {
+        configureSession()
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(
-            .playAndRecord,
-            mode: .spokenAudio,
-            options: [.defaultToSpeaker, .allowBluetooth]
-        )
-        try? session.setActive(true)
+        for _ in 0..<30 {
+            if session.isInputAvailable, session.sampleRate > 0, session.inputNumberOfChannels > 0 {
+                return true
+            }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            configureSession()
+        }
+        return session.isInputAvailable
     }
 
     func play(url: URL) async -> Bool {
@@ -47,6 +54,12 @@ final class AudioClipPlayer: NSObject, AVAudioPlayerDelegate {
         player?.isPlaying == true
     }
 
+    func skip() {
+        player?.stop()
+        player = nil
+        finish(true)
+    }
+
     func stop() {
         player?.stop()
         player = nil
@@ -63,6 +76,19 @@ final class AudioClipPlayer: NSObject, AVAudioPlayerDelegate {
         Task { @MainActor in
             self.finish(false)
         }
+    }
+
+    private func configureSession() {
+        let session = AVAudioSession.sharedInstance()
+        let carPlayRoute = (session.currentRoute.outputs + session.currentRoute.inputs).contains {
+            $0.portType == .carAudio
+        }
+        var options: AVAudioSession.CategoryOptions = [.allowBluetoothHFP]
+        if !carPlayRoute {
+            options.insert(.defaultToSpeaker)
+        }
+        try? session.setCategory(.playAndRecord, mode: .default, options: options)
+        try? session.setActive(true)
     }
 
     private func finish(_ completed: Bool) {

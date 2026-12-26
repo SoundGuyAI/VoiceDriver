@@ -20,10 +20,15 @@ final class StorySession: ObservableObject {
     private var outside = OutsideLineEngine.start()
     private var pausedByUser = false
     private var phoneListeningEnabled = false
+    private var carPlayConnected = false
     private var speechAuthorized = false
     private var listenTimeout: Task<Void, Never>?
     private var listenRestart: Task<Void, Never>?
     private var listenDeadline: Date?
+
+    private var listeningEnabled: Bool {
+        phoneListeningEnabled || carPlayConnected
+    }
 
     private init() {
         configureRemoteCommands()
@@ -33,7 +38,8 @@ final class StorySession: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.pauseListeningWithoutChoosing("Paused when the app left the foreground.")
+                guard let self, !self.carPlayConnected else { return }
+                self.pauseListeningWithoutChoosing("Paused when the app left the foreground.")
             }
         }
     }
@@ -44,6 +50,15 @@ final class StorySession: ObservableObject {
 
     func enablePhoneListening() {
         phoneListeningEnabled = true
+    }
+
+    func setCarPlayConnected(_ connected: Bool) {
+        carPlayConnected = connected
+        if connected {
+            phoneListeningEnabled = true
+        } else if phase == .awaitingChoice {
+            pauseListeningWithoutChoosing("CarPlay disconnected. No answer was chosen.")
+        }
     }
 
     func select(_ story: StoryID) {
@@ -85,6 +100,12 @@ final class StorySession: ObservableObject {
         Task { await self.continueAfterChoice(word, token: current) }
     }
 
+    func skipCurrentClip() {
+        guard phase == .playing else { return }
+        pausedByUser = false
+        player.skip()
+    }
+
     func togglePause() {
         guard phase == .playing else { return }
         if player.isPlaying {
@@ -112,7 +133,7 @@ final class StorySession: ObservableObject {
     }
 
     private func begin(_ story: StoryID, token current: Int) async {
-        if phoneListeningEnabled, story != .full {
+        if listeningEnabled, story != .full {
             speechAuthorized = await VoiceListener.requestAccess()
             guard current == token else { return }
             if !speechAuthorized {
@@ -242,7 +263,7 @@ final class StorySession: ObservableObject {
         phase = .awaitingChoice
         choices = options
         publishNowPlaying(rate: 0)
-        guard phoneListeningEnabled, speechAuthorized, !options.isEmpty else {
+        guard listeningEnabled, speechAuthorized, !options.isEmpty else {
             statusText = selectedStory.title
             return
         }
@@ -250,7 +271,12 @@ final class StorySession: ObservableObject {
         listenDeadline = Date().addingTimeInterval(12)
         try? await Task.sleep(nanoseconds: 500_000_000)
         guard current == token, phase == .awaitingChoice else { return }
-        startListening(options, token: current)
+        guard await player.prepareForRecording() else {
+            pauseListeningWithoutChoosing("Microphone is not ready. Use the answer buttons.")
+            return
+        }
+        guard current == token, phase == .awaitingChoice else { return }
+        await startListening(options, token: current)
         listenTimeout = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 12_000_000_000)
             await MainActor.run {
@@ -259,9 +285,9 @@ final class StorySession: ObservableObject {
         }
     }
 
-    private func startListening(_ options: [StoryChoice], token current: Int) {
+    private func startListening(_ options: [StoryChoice], token current: Int) async {
         let allowed = options.map(\.word)
-        listener.start(allowed: allowed) { [weak self] word in
+        await listener.start(allowed: allowed, preferOnDevice: !carPlayConnected) { [weak self] word in
             guard let self, current == self.token, self.phase == .awaitingChoice else { return }
             guard self.choices.contains(where: { $0.word == word }) else { return }
             self.choose(word)
@@ -286,7 +312,7 @@ final class StorySession: ObservableObject {
             try? await Task.sleep(nanoseconds: 300_000_000)
             await MainActor.run {
                 guard let self, current == self.token, self.phase == .awaitingChoice else { return }
-                self.startListening(options, token: current)
+                Task { await self.startListening(options, token: current) }
             }
         }
     }
