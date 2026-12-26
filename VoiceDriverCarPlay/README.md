@@ -27,7 +27,7 @@ The CarPlay root is a `CPListTemplate` with the same four stories as the web sel
 
 Playback copies recordings from `../public/audio` at build time and reads `story.json` plus `cypher-full.json`. Imported Cypher files are not modified.
 
-Interactive stories wait for an explicit list choice. Silence, stop, and unfinished playback leave the branch unchosen. CarPlay is the car context, so the player starts without a parked-consent screen.
+On the iPhone screen, interactive stories listen after each question clip. Only the current answer words are accepted. Silence, denial, timeout, stop, and leaving the foreground leave the branch unchosen, and the answer buttons stay available. Speech recognition needs a physical iPhone; the simulator cannot prove it.
 
 Now Playing uses `CPNowPlayingTemplate`. Answers use another `CPListTemplate` with short labels such as Yes / No.
 
@@ -42,4 +42,5 @@ Now Playing uses `CPNowPlayingTemplate`. Answers use another `CPListTemplate` wi
 - Request the CarPlay Audio App entitlement from Apple for this App ID. Adding the key locally is not the same as Apple approval.
 - After approval, regenerate the provisioning profile so a device build can use CarPlay.
 - Confirm automatic signing with the Corbomite team, or install a matching profile.
-- Microphone yes/no answers and a watchOS target are later work.
+- WatchOS remains a later target.
+- Physical iPhone speech checks are still required after install. Simulator playback is not speech-recognition evidence.

@@ -10,5 +10,8 @@ final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = UIHostingController(rootView: ContentView())
         self.window = window
         window.makeKeyAndVisible()
+        Task { @MainActor in
+            StorySession.shared.enablePhoneListening()
+        }
     }
 }

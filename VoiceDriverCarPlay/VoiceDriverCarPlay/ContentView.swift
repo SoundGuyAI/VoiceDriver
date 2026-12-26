@@ -40,6 +40,8 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Text(session.statusText)
+                        .foregroundStyle(.secondary)
                     if session.isActive {
                         Button("Stop", role: .destructive) {
                             session.stop()

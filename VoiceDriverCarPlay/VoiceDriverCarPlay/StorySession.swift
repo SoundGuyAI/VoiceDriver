@@ -1,5 +1,6 @@
 import Foundation
 import MediaPlayer
+import UIKit
 
 @MainActor
 final class StorySession: ObservableObject {
@@ -12,18 +13,37 @@ final class StorySession: ObservableObject {
     @Published var statusText = "Choose a story"
 
     private let player = AudioClipPlayer()
+    private let listener = VoiceListener()
     private var token = 0
     private var lab = LabStoryEngine()
     private var dungeon = DungeonEngine.start()
     private var outside = OutsideLineEngine.start()
     private var pausedByUser = false
+    private var phoneListeningEnabled = false
+    private var speechAuthorized = false
+    private var listenTimeout: Task<Void, Never>?
+    private var listenRestart: Task<Void, Never>?
+    private var listenDeadline: Date?
 
     private init() {
         configureRemoteCommands()
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.pauseListeningWithoutChoosing("Paused when the app left the foreground.")
+            }
+        }
     }
 
     var isActive: Bool {
         phase == .playing || phase == .awaitingChoice
+    }
+
+    func enablePhoneListening() {
+        phoneListeningEnabled = true
     }
 
     func select(_ story: StoryID) {
@@ -52,11 +72,12 @@ final class StorySession: ObservableObject {
         choices = []
         statusText = story.title
         publishNowPlaying(rate: 1)
-        Task { await self.run(story, token: current) }
+        Task { await self.begin(story, token: current) }
     }
 
     func choose(_ word: String) {
         guard phase == .awaitingChoice else { return }
+        cancelListening()
         let current = token
         phase = .playing
         choices = []
@@ -79,6 +100,7 @@ final class StorySession: ObservableObject {
 
     func stop(resetStatus: Bool = true) {
         token += 1
+        cancelListening()
         player.stop()
         pausedByUser = false
         phase = .idle
@@ -87,6 +109,19 @@ final class StorySession: ObservableObject {
             statusText = selectedStory.title
         }
         publishNowPlaying(rate: 0)
+    }
+
+    private func begin(_ story: StoryID, token current: Int) async {
+        if phoneListeningEnabled, story != .full {
+            speechAuthorized = await VoiceListener.requestAccess()
+            guard current == token else { return }
+            if !speechAuthorized {
+                statusText = "Microphone or speech permission denied. Answers stay on the buttons."
+            }
+        } else {
+            speechAuthorized = false
+        }
+        await run(story, token: current)
     }
 
     private func run(_ story: StoryID, token current: Int) async {
@@ -203,14 +238,92 @@ final class StorySession: ObservableObject {
 
     private func waitForChoice(_ options: [StoryChoice], token current: Int) async {
         guard current == token else { return }
+        cancelListening()
         phase = .awaitingChoice
         choices = options
-        statusText = selectedStory.title
         publishNowPlaying(rate: 0)
+        guard phoneListeningEnabled, speechAuthorized, !options.isEmpty else {
+            statusText = selectedStory.title
+            return
+        }
+        statusText = "Listening for \(spokenList(options))"
+        listenDeadline = Date().addingTimeInterval(12)
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        guard current == token, phase == .awaitingChoice else { return }
+        startListening(options, token: current)
+        listenTimeout = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
+            await MainActor.run {
+                self?.timeoutListening(token: current)
+            }
+        }
+    }
+
+    private func startListening(_ options: [StoryChoice], token current: Int) {
+        let allowed = options.map(\.word)
+        listener.start(allowed: allowed) { [weak self] word in
+            guard let self, current == self.token, self.phase == .awaitingChoice else { return }
+            guard self.choices.contains(where: { $0.word == word }) else { return }
+            self.choose(word)
+        } onEnded: { [weak self] message in
+            guard let self, current == self.token, self.phase == .awaitingChoice else { return }
+            if let message {
+                self.pauseListeningWithoutChoosing(message)
+                return
+            }
+            self.restartListeningIfOpen(options, token: current)
+        }
+    }
+
+    private func restartListeningIfOpen(_ options: [StoryChoice], token current: Int) {
+        guard current == token, phase == .awaitingChoice else { return }
+        if let listenDeadline, Date() >= listenDeadline {
+            timeoutListening(token: current)
+            return
+        }
+        listenRestart?.cancel()
+        listenRestart = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            await MainActor.run {
+                guard let self, current == self.token, self.phase == .awaitingChoice else { return }
+                self.startListening(options, token: current)
+            }
+        }
+    }
+
+    private func timeoutListening(token current: Int) {
+        guard current == token, phase == .awaitingChoice else { return }
+        pauseListeningWithoutChoosing("No answer heard. Tap an answer.")
+    }
+
+    private func pauseListeningWithoutChoosing(_ message: String) {
+        guard phase == .awaitingChoice else {
+            cancelListening()
+            return
+        }
+        cancelListening()
+        statusText = message
+    }
+
+    private func cancelListening() {
+        listenTimeout?.cancel()
+        listenRestart?.cancel()
+        listenTimeout = nil
+        listenRestart = nil
+        listenDeadline = nil
+        listener.stop()
+    }
+
+    private func spokenList(_ options: [StoryChoice]) -> String {
+        let labels = options.map(\.label)
+        if labels.count == 1 { return labels[0] }
+        if labels.count == 2 { return "\(labels[0]) or \(labels[1])" }
+        return labels.dropLast().joined(separator: ", ") + ", or \(labels.last ?? "")"
     }
 
     private func playClip(_ path: String, token current: Int) async -> Bool {
         guard current == token else { return false }
+        cancelListening()
         guard let url = StoryCatalog.audioURL(path) else {
             fail("Story audio is missing", token: current)
             return false
@@ -234,6 +347,7 @@ final class StorySession: ObservableObject {
 
     private func finishIfCurrent(_ current: Int) {
         guard current == token else { return }
+        cancelListening()
         phase = .finished
         choices = []
         statusText = selectedStory.title
@@ -242,6 +356,7 @@ final class StorySession: ObservableObject {
 
     private func fail(_ message: String, token current: Int) {
         guard current == token else { return }
+        cancelListening()
         player.stop()
         phase = .idle
         choices = []

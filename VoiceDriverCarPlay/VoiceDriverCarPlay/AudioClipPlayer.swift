@@ -8,12 +8,17 @@ final class AudioClipPlayer: NSObject, AVAudioPlayerDelegate {
 
     func prepareSession() {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, options: [])
+        try? session.setCategory(
+            .playAndRecord,
+            mode: .spokenAudio,
+            options: [.defaultToSpeaker, .allowBluetooth]
+        )
         try? session.setActive(true)
     }
 
     func play(url: URL) async -> Bool {
         stop()
+        prepareSession()
         do {
             let player = try AVAudioPlayer(contentsOf: url)
             player.delegate = self
