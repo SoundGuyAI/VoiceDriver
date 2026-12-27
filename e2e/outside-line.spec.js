@@ -236,7 +236,7 @@ test('an interrupted browser receiver during No #3 keeps that retry and can reop
 });
 
 
-test('Outside Line pause and reload keep the current ticket; reset clears only this run',async({page})=>{
+test('Outside Line keeps the saved run if reset is canceled and clears only this run if confirmed',async({page})=>{
  await page.addInitScript(()=>{
   window.played=[];window.mics=0;window.hide=()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));};
   window.show=()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));};
@@ -259,7 +259,17 @@ test('Outside Line pause and reload keep the current ticket; reset clears only t
  await page.reload();await page.locator('#storyChoice').selectOption('outside');await expect(page.locator('#lab')).toHaveText('Resume Outside Line with buttons');
  await page.locator('#lab').click();await page.clock.runFor(200);await expect(page.locator('#hint')).toContainText('Digit 3 of 7');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('voicedriver.outside-line.save.v1')).code)).toBe(saved.code);
- await page.locator('#stop').click();await page.locator('#outside-reset-story').click();await expect(page.locator('#state')).toHaveText('Outside Line reset');
+ await page.locator('#stop').click();
+ let handling=page.waitForEvent('dialog').then(async dialog=>{
+  const seen=[dialog.type(),dialog.message()];await dialog.dismiss();return seen;
+ });
+ await page.locator('#outside-reset-story').click();
+ expect(await handling).toEqual(['confirm','Reset Outside Line? This clears your saved scene, code, and digits.']);
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('voicedriver.outside-line.save.v1')))).toEqual(saved);
+ await expect(page.locator('#lab')).toHaveText('Resume Outside Line with buttons');
+ handling=page.waitForEvent('dialog').then(dialog=>dialog.accept());
+ await page.locator('#outside-reset-story').click();await handling;
+ await expect(page.locator('#state')).toHaveText('Outside Line reset');
  expect(await page.evaluate(()=>localStorage.getItem('voicedriver.outside-line.save.v1'))).toBeNull();
  expect(await page.evaluate(()=>localStorage.getItem('voicedriver.lantern-below.save.v1'))).toBe('other-story-save');
  await page.locator('#lab').click();await page.clock.runFor(200);await expect(page.locator('#hint')).toContainText('Can you hear us?');
