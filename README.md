@@ -51,6 +51,16 @@ New opening clips use a 300-3300 Hz voice band, compression, 12-bit radio textur
 
 The call opens with Nico and Mira's hearing check. A No tries another way to connect; only an explicit Yes moves on. The playtest visits the kitchen, control room, and dorm twice. The second round revisits Mira's unopened letters, Grant and Eli's assistant, and Dev and Jules. Only explicit answers take a branch. Silence, rejection, timeout, and interruptions never choose for the player. The parked player can resume or reset an Outside Line run without affecting the other stories.
 
+Each connection starts with two bars of synthesized, phone-filtered classical music. The first kitchen cue plays during startup. When the player returns to a room, its music picks up with the next two bars. No bar repeats in a normal run:
+
+| Room | Piece, first movement | First visit | Return |
+| --- | --- | --- | --- |
+| Kitchen | Mozart, [Eine kleine Nachtmusik, K. 525](https://imslp.org/wiki/Eine%20kleine%20Nachtmusik%2C%20K.525%20%28Mozart%2C%20Wolfgang%20Amadeus%29) | 1–2 | 3–4 |
+| Control room | Mozart, [Symphony No. 40, K. 550](https://imslp.org/wiki/Symphony_No.40_in_G_minor,_K.550_(Mozart,_Wolfgang_Amadeus)) | 2–3 | 4–5 |
+| Dorm | Vivaldi, [Spring, RV 269](https://hearclosely.com/en/vivaldi/four-seasons/spring-1/) (numbered from the first full bar) | 8–9 | 10–11 |
+
+The melodies come from the public-domain compositions and are played with new synthesized accompaniment, without using any existing recordings. The original startup and reconnect sounds are still in place. To regenerate the six MP3s, run `node scripts/render-outside-hold.mjs` with FFmpeg installed. Pass a WAV path to render a private listening reel instead of writing the game assets.
+
 The five new opening clips use the existing synthesized cast (Nico: Achird; Mira: Erinome). The later Episode 1 dialogue and recordings stay unchanged. The larger stakes, time period, player identity and reveal, and story outcome after every retry fails are not decided here.
 
 ## Verification and caveats

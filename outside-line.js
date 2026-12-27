@@ -1,4 +1,5 @@
-import {beatTwo,beatTwoRoutes,beatTwoSettings} from './outside-beat-two.js';
+import {outsideConnectCue} from './outside-connect.js';
+import {beatTwo,beatTwoRoutes} from './outside-beat-two.js';
 import {beatTwoLineStarts} from './outside-beat-two-timing.js';
 import {beatOne,beatOneLineStarts,digitWords,freshGameCode,grantCodeRead} from './outside-beat-one.js';
 import { microwave, microwaveChoices, microwaveVoiceChoices, microwaveLineStarts, microwaveResult } from './outside-microwave.js';
@@ -93,8 +94,8 @@ export function outsideBeat(state){
     result.lines=[...beat.lines,['Grant',state.code.split('').join(' ')+'.']];
     result.extraClips=grantCodeRead(state.code);
   }
-  if(id==='hear')result.leadIn={clip:'./audio/outside-line/line-start.mp3',caption:'[A startup chime. The line opens.]'};
-  if(id==='control-arrive'||id==='dorm-start'||beatTwoSettings.includes(id))result.leadIn={clip:'./audio/outside-line/line-switch.mp3',caption:'[The line cuts with radio static and beeps. A rising chime signals the new connection.]'};
+  const connection=outsideConnectCue(id);
+  if(connection)result.leadIn=connection;
   if(Number.isInteger(state.echoDigit)&&(id==='control-lottery'||id==='control-done')){
     result.leadIn={clip:`./audio/outside-line/sam-digit-${state.echoDigit}.mp3`,caption:`Sam: ${state.echoDigit}.`};
   }
