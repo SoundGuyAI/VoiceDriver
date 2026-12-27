@@ -27,6 +27,7 @@ function saveOutside(state){
 function takeOutsideState(state){outsideState=state;saveOutside(state);}
 function resetOutside(){
  if(active||preparing||!isOutside()||!savedOutside)return;
+ if(!confirm('Reset Outside Line? This clears your saved scene, code, and digits.'))return;
  saveOutside(null);outsideState=initialState;status('Outside Line reset');
  $('caption').textContent='A voice in the kitchen';$('hint').textContent='Start while parked. Your first answer checks the connection.';controls();
 }
