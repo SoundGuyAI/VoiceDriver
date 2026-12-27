@@ -1782,6 +1782,48 @@ jobs:
           path.write_text(page.replace(marker, marker[:-6] + approved[0] + marker[-6:]))
           LINK_NOTICE
           (cd dist && sha256sum --quiet --strict -c ../published-root.sha256)
+      - name: Build the pinned PR 7 review at /pr-7/
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview=$(mktemp -d "$RUNNER_TEMP/voicedriver-pr-7.XXXXXX")
+          git -C "$preview" init -q
+          git -C "$preview" fetch -q --depth=1 https://github.com/SoundGuyAI/VoiceDriver.git ac75b13f7daf41a97681cd339470e727a882eab1
+          test "$(git -C "$preview" rev-parse FETCH_HEAD)" = ac75b13f7daf41a97681cd339470e727a882eab1
+          test "$(git -C "$preview" rev-parse 'FETCH_HEAD^{tree}')" = ecf829f6265071aabe6a523451500c174fff7aec
+          git -C "$preview" checkout --quiet --detach FETCH_HEAD
+          (
+            cd "$preview"
+            npm ci
+            npm test
+            npm run build
+            npm run mix:backstory
+          )
+          test ! -e dist/pr-7
+          mkdir dist/pr-7
+          cp -a "$preview/dist/." dist/pr-7/
+          test -s dist/pr-7/safety-notice.html
+          grep -Fq 'href="./safety-notice.html">Safety Notice</a>' dist/pr-7/index.html
+      - name: Build the pinned PR 8 review at /pr-8/
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview=$(mktemp -d "$RUNNER_TEMP/voicedriver-pr-8.XXXXXX")
+          git -C "$preview" init -q
+          git -C "$preview" fetch -q --depth=1 https://github.com/SoundGuyAI/VoiceDriver.git 51836a9118abb622131148ca0e76953bf7d6be96
+          test "$(git -C "$preview" rev-parse FETCH_HEAD)" = 51836a9118abb622131148ca0e76953bf7d6be96
+          test "$(git -C "$preview" rev-parse 'FETCH_HEAD^{tree}')" = 67f9c3f4542efb228f20183be6be113c5efcb0c1
+          git -C "$preview" checkout --quiet --detach FETCH_HEAD
+          (
+            cd "$preview"
+            npm ci
+            npm test
+            npm run build
+            npm run mix:backstory
+          )
+          test ! -e dist/pr-8
+          mkdir dist/pr-8
+          cp -a "$preview/dist/." dist/pr-8/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
