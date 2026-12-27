@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {lineConnections,outsideConnectCue} from '../outside-connect.js';
 import {grantCodeRead} from '../outside-beat-one.js';
 import {episode,initialState,startOutside,nextState,resultFor,recordedScenes,outsideBeat,outsideCheckpoint,readOutsideCheckpoint,outsideSaveKey} from '../outside-line.js';
 const run=(...commands)=>commands.reduce(nextState,initialState);
@@ -111,15 +112,24 @@ test('numbers above three retry the kitchen question without selecting a duratio
 
 test('the opening has its own start chime and only setting changes have the disconnect/connect cue',()=>{
  const initial=startOutside('1234');
- assert.match(outsideBeat(initial).leadIn.clip,/line-start\.mp3$/);
+ assert.match(outsideBeat(initial).leadIn.clip,/line-hold-01\.mp3$/);
  let state=initial;const transitions=[];
  for(const word of ['no','yes','continue','one','continue','continue','continue','continue','continue',...Array(7).fill('zero'),'continue','yes','continue','no','continue','yes','continue','yes','continue','no','continue','continue','no','continue','yes','continue','continue']){
   state=nextState(state,word);
-  if(outsideBeat(state).leadIn?.clip.endsWith('line-switch.mp3'))transitions.push(state.scene);
+  if(/line-hold-0[2-6]\.mp3$/.test(outsideBeat(state).leadIn?.clip??''))transitions.push(state.scene);
  }
  assert.deepEqual(transitions,['control-arrive','dorm-start','kitchen-letters','control-simple','dorm-socks']);
 });
 
+test('every connection gets its own hold cue, and no retry or Sam echo gets one',()=>{
+ const keys=lineConnections.map(({id})=>outsideConnectCue(id)?.clip);
+ assert.equal(keys.length,6);assert.equal(new Set(keys).size,6);
+ assert.deepEqual(lineConnections.map(({room,firstBar})=>[room,firstBar]),[
+  ['kitchen',0],['control',0],['dorm',0],['kitchen',2],['control',2],['dorm',2],
+ ]);
+ for(const [i,key] of keys.entries())assert.ok(key.endsWith(`line-hold-0${i+1}.mp3`));
+ for(const scene of ['retry-setting','retry-loop','connected','control-lottery','dorm-crush'])assert.equal(outsideConnectCue(scene),undefined);
+});
 test('Outside Line checkpoints preserve story choices but reject invalid or unrelated stored state',()=>{
  const {code,scene}=startOutside('8751');
  const valid={scene:'control-lottery',code,lotteryDigits:[0,2,2],echoDigit:2,leadInPlayed:true};
