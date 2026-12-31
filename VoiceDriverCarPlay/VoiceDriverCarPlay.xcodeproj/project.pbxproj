@@ -1,0 +1,361 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000025 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000017 /* AppDelegate.swift */; };
+		000000000000000000000026 /* PhoneSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000018 /* PhoneSceneDelegate.swift */; };
+		000000000000000000000027 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000019 /* CarPlaySceneDelegate.swift */; };
+		000000000000000000000028 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001A /* ContentView.swift */; };
+		000000000000000000000029 /* StoryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B /* StoryCatalog.swift */; };
+		00000000000000000000002A /* AudioClipPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001C /* AudioClipPlayer.swift */; };
+		00000000000000000000002B /* StorySession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001D /* StorySession.swift */; };
+		00000000000000000000002C /* LabStoryEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001E /* LabStoryEngine.swift */; };
+		00000000000000000000002D /* WallTonesEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001F /* WallTonesEngine.swift */; };
+		00000000000000000000002E /* DungeonEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* DungeonEngine.swift */; };
+		00000000000000000000002F /* OutsideLineEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000021 /* OutsideLineEngine.swift */; };
+		000000000000000000000030 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000022 /* Assets.xcassets */; };
+		000000000000000000000032 /* SpokenCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000031 /* SpokenCommand.swift */; };
+		000000000000000000000034 /* VoiceListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000033 /* VoiceListener.swift */; };
+		000000000000000000000012 /* CarPlay.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000011 /* CarPlay.framework */; };
+		000000000000000000000014 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000013 /* AVFoundation.framework */; };
+		000000000000000000000016 /* MediaPlayer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000015 /* MediaPlayer.framework */; };
+		000000000000000000000036 /* Speech.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000035 /* Speech.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00000000000000000000000A /* VoiceDriverCarPlay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VoiceDriverCarPlay.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000017 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		000000000000000000000018 /* PhoneSceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSceneDelegate.swift; sourceTree = "<group>"; };
+		000000000000000000000019 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+		00000000000000000000001A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		00000000000000000000001B /* StoryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCatalog.swift; sourceTree = "<group>"; };
+		00000000000000000000001C /* AudioClipPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioClipPlayer.swift; sourceTree = "<group>"; };
+		00000000000000000000001D /* StorySession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySession.swift; sourceTree = "<group>"; };
+		00000000000000000000001E /* LabStoryEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabStoryEngine.swift; sourceTree = "<group>"; };
+		00000000000000000000001F /* WallTonesEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallTonesEngine.swift; sourceTree = "<group>"; };
+		000000000000000000000020 /* DungeonEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonEngine.swift; sourceTree = "<group>"; };
+		000000000000000000000021 /* OutsideLineEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutsideLineEngine.swift; sourceTree = "<group>"; };
+		000000000000000000000031 /* SpokenCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenCommand.swift; sourceTree = "<group>"; };
+		000000000000000000000033 /* VoiceListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceListener.swift; sourceTree = "<group>"; };
+		000000000000000000000022 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000023 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000024 /* VoiceDriverCarPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = VoiceDriverCarPlay.entitlements; sourceTree = "<group>"; };
+		000000000000000000000011 /* CarPlay.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CarPlay.framework; path = System/Library/Frameworks/CarPlay.framework; sourceTree = SDKROOT; };
+		000000000000000000000013 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		000000000000000000000015 /* MediaPlayer.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaPlayer.framework; path = System/Library/Frameworks/MediaPlayer.framework; sourceTree = SDKROOT; };
+		000000000000000000000035 /* Speech.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Speech.framework; path = System/Library/Frameworks/Speech.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000012 /* CarPlay.framework in Frameworks */,
+				000000000000000000000014 /* AVFoundation.framework in Frameworks */,
+				000000000000000000000016 /* MediaPlayer.framework in Frameworks */,
+				000000000000000000000036 /* Speech.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000007 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000008 /* VoiceDriverCarPlay */,
+				000000000000000000000009 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000009 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000000A /* VoiceDriverCarPlay.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000008 /* VoiceDriverCarPlay */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000017 /* AppDelegate.swift */,
+				000000000000000000000018 /* PhoneSceneDelegate.swift */,
+				000000000000000000000019 /* CarPlaySceneDelegate.swift */,
+				00000000000000000000001A /* ContentView.swift */,
+				00000000000000000000001B /* StoryCatalog.swift */,
+				00000000000000000000001C /* AudioClipPlayer.swift */,
+				00000000000000000000001D /* StorySession.swift */,
+				00000000000000000000001E /* LabStoryEngine.swift */,
+				00000000000000000000001F /* WallTonesEngine.swift */,
+				000000000000000000000020 /* DungeonEngine.swift */,
+				000000000000000000000021 /* OutsideLineEngine.swift */,
+				000000000000000000000031 /* SpokenCommand.swift */,
+				000000000000000000000033 /* VoiceListener.swift */,
+				000000000000000000000022 /* Assets.xcassets */,
+				000000000000000000000023 /* Info.plist */,
+				000000000000000000000024 /* VoiceDriverCarPlay.entitlements */,
+			);
+			path = VoiceDriverCarPlay;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000002 /* VoiceDriverCarPlay */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000000C /* Build configuration list for PBXNativeTarget "VoiceDriverCarPlay" */;
+			buildPhases = (
+				000000000000000000000003 /* Sources */,
+				000000000000000000000005 /* Frameworks */,
+				000000000000000000000004 /* Resources */,
+				000000000000000000000006 /* Copy story assets */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VoiceDriverCarPlay;
+			productName = VoiceDriverCarPlay;
+			productReference = 00000000000000000000000A /* VoiceDriverCarPlay.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2640;
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					000000000000000000000002 = {
+						CreatedOnToolsVersion = 26.4;
+						SystemCapabilities = {
+							com.apple.CarPlay = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = 00000000000000000000000B /* Build configuration list for PBXProject "VoiceDriverCarPlay" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000007;
+			productRefGroup = 000000000000000000000009 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000002 /* VoiceDriverCarPlay */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000030 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		000000000000000000000006 /* Copy story assets */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy story assets";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"${SRCROOT}/scripts/copy-story-assets.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000025 /* AppDelegate.swift in Sources */,
+				000000000000000000000026 /* PhoneSceneDelegate.swift in Sources */,
+				000000000000000000000027 /* CarPlaySceneDelegate.swift in Sources */,
+				000000000000000000000028 /* ContentView.swift in Sources */,
+				000000000000000000000029 /* StoryCatalog.swift in Sources */,
+				00000000000000000000002A /* AudioClipPlayer.swift in Sources */,
+				00000000000000000000002B /* StorySession.swift in Sources */,
+				00000000000000000000002C /* LabStoryEngine.swift in Sources */,
+				00000000000000000000002D /* WallTonesEngine.swift in Sources */,
+				00000000000000000000002E /* DungeonEngine.swift in Sources */,
+				00000000000000000000002F /* OutsideLineEngine.swift in Sources */,
+				000000000000000000000032 /* SpokenCommand.swift in Sources */,
+				000000000000000000000034 /* VoiceListener.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		00000000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		00000000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = VoiceDriverCarPlay/VoiceDriverCarPlay.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S66ARU24TC;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoiceDriverCarPlay/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = VoiceDriver;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "VoiceDriver uses the microphone to hear your spoken story answers on this iPhone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "VoiceDriver uses speech recognition to match your spoken answers, such as yes or no, to the current story question.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.corbomite.VoiceDriverCarPlay;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+
+			};
+			name = Debug;
+		};
+		000000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = VoiceDriverCarPlay/VoiceDriverCarPlay.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S66ARU24TC;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoiceDriverCarPlay/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = VoiceDriver;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "VoiceDriver uses the microphone to hear your spoken story answers on this iPhone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "VoiceDriver uses speech recognition to match your spoken answers, such as yes or no, to the current story question.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.corbomite.VoiceDriverCarPlay;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00000000000000000000000B /* Build configuration list for PBXProject "VoiceDriverCarPlay" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000D /* Debug */,
+				00000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000000C /* Build configuration list for PBXNativeTarget "VoiceDriverCarPlay" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000F /* Debug */,
+				000000000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}
